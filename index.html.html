@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>כתבים - הפקת ספרים | כרטסת לקוחות וניהול תפעול</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Assistant', 'Rubik', 'sans-serif'],
+              display: ['Rubik', 'Assistant', 'sans-serif'],
+              serifHeb: ['Frank Ruhl Libre', 'serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Assistant', 'Rubik', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Rubik', 'Assistant', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+  <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="relative group">
+          <div id="header-logo-container" class="h-14 sm:h-16 px-3.5 rounded-xl bg-[#0b0b0f] flex items-center justify-center shadow-sm border border-slate-800 overflow-hidden"></div>
+          <button
+            type="button"
+            onclick="document.getElementById('logo-file-input').click()"
+            class="absolute -bottom-1.5 -left-1.5 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 bg-white text-slate-700 hover:text-indigo-700 border border-slate-300 shadow-sm rounded-full p-1 transition cursor-pointer"
+            title="העלה קובץ תמונת לוגו מותאם אישית"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">כתבים - הפקת ספרים</h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">כרטסת לקוחות</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">מכתב היד - עד לספר מודפס • ניהול לקוחות, ספקים ותזרים</p>
+        </div>
+      </div>
+
+      <!-- Header Utility Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openStatusesModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+          <span>ניהול סטטוסים</span>
+        </button>
+
+        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+          <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white hover:text-indigo-700 rounded-lg transition cursor-pointer" title="ייצוא גיבוי JSON">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>ייצוא גיבוי (JSON)</span>
+          </button>
+          <button type="button" onclick="document.getElementById('import-json-input').click()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white hover:text-indigo-700 rounded-lg transition cursor-pointer" title="שחזור מקובץ גיבוי">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>שחזור מקובץ</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="openResetModal()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer" title="איפוס נתוני דוגמה">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          <span class="hidden md:inline">איפוס נתוני דוגמה</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Top KPI Cards -->
+    <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap gap-1.5">
+      <button type="button" id="tab-customers" onclick="switchTab('customers')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+        <span>כרטסת לקוחות</span>
+        <span id="badge-customers" class="text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button type="button" id="tab-suppliers" onclick="switchTab('suppliers')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+        <span>ספקים</span>
+        <span id="badge-suppliers" class="text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button type="button" id="tab-transactions" onclick="switchTab('transactions')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m-1-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>הוצאות והכנסות</span>
+        <span id="badge-transactions" class="text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </nav>
+
+    <!-- Dynamic View Container -->
+    <div id="app-view" class="fade-in"></div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <span>כתבים - הפקת ספרים • מכתב היד - עד לספר מודפס</span>
+      <span>כל השינויים נשמרים אוטומטית בדפדפן המקומי</span>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal: Customer Add/Edit -->
+  <div id="modal-customer" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 id="modal-customer-title" class="text-lg font-bold text-slate-900">הוספת לקוח חדש</h3>
+        <button type="button" onclick="closeModal('modal-customer')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-customer" onsubmit="saveCustomer(event)" class="p-6 space-y-4">
+        <input type="hidden" id="cust-id" />
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">שם הלקוח / המחבר *</label>
+          <input type="text" id="cust-name" required placeholder="לדוגמה: הרב אברהם כהן" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">טלפון *</label>
+            <input type="tel" id="cust-phone" required placeholder="050-0000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">אימייל</label>
+            <input type="email" id="cust-email" placeholder="author@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">עיר / כתובת</label>
+            <input type="text" id="cust-city" placeholder="בני ברק / ירושלים" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">סטטוס לקוח</label>
+            <select id="cust-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">הערות על כתב היד / הספר</label>
+          <textarea id="cust-notes" rows="2" placeholder="שם הספר, מספר עמודים משוער, העדפות..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-customer')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">ביטול</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer">שמור לקוח</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Product / Job Add/Edit -->
+  <div id="modal-order" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden fade-in my-auto">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 id="modal-order-title" class="text-lg font-bold text-slate-900">הוספת מוצר / עבודה ללקוח</h3>
+          <p class="text-xs text-slate-500">שיוך ספק ייעודי למוצר, סטטוס אספקה ופירוט תשלומים</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-order')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-order" onsubmit="saveOrder(event)" class="p-6 space-y-4">
+        <input type="hidden" id="order-id" />
+        <input type="hidden" id="order-customer-id" />
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">שם המוצר / העבודה שהלקוח לקח *</label>
+          <input type="text" id="order-product" required placeholder="לדוגמה: הקלדה מכתב יד / עריכה לשונית / עימוד ספר / הדפסה" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ספק מבצע למוצר זה *</label>
+            <select id="order-supplier" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">איפה זה עומד אצל הלקוח (סטטוס אספקה) *</label>
+            <select id="order-delivery-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white">
+              <option value="בתהליך">בתהליך</option>
+              <option value="נשלח">נשלח</option>
+              <option value="התקבל">התקבל</option>
+              <option value="לא קיבל">לא קיבל</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">מחיר ללקוח (₪) *</label>
+            <input type="number" id="order-price" min="0" step="1" required placeholder="0" oninput="updateOrderPaymentPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">עלות ספק (₪) *</label>
+            <input type="number" id="order-cost" min="0" step="1" required placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">תאריך *</label>
+            <input type="date" id="order-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-800">פרטי תשלום לקוח (חלקי / מלא ואמצעי תשלום)</h4>
+            <span id="order-remaining-preview" class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">יתרה לתשלום: ₪0</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">מצב תשלום</label>
+              <select id="order-payment-status" onchange="handlePaymentStatusModalChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white">
+                <option value="לא שולם">לא שולם</option>
+                <option value="תשלום חלקי">תשלום חלקי</option>
+                <option value="שולם במלואו">שולם במלואו</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">אמצעי תשלום</label>
+              <select id="order-payment-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white">
+                <option value="טרם נקבע">טרם נקבע</option>
+                <option value="העברה בנקאית">העברה בנקאית</option>
+                <option value="אשראי">אשראי</option>
+                <option value="מזומן">מזומן</option>
+                <option value="צ'ק">צ'ק</option>
+                <option value="ביט / פייבוקס">ביט / פייבוקס</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">כמה שולם בפועל (₪) <span class="text-slate-400 font-normal">(אופציונלי)</span></label>
+              <input type="number" id="order-paid-amount" min="0" step="1" placeholder="השאר ריק או מלא..." oninput="updateOrderPaymentPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">הערות אספקה / תשלום</label>
+          <input type="text" id="order-notes" placeholder="לדוגמה: שולמה מקדמה בהעברה, יתרה במסירת הספרים..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-order')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">ביטול</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer">שמור מוצר בכרטיס</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Status Manager -->
+  <div id="modal-statuses" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">ניהול והוספת סטטוסים ללקוחות</h3>
+          <p class="text-xs text-slate-500">הוסף סטטוסים מותאמים שיופיעו בכל הכרטיסים</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-statuses')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <form onsubmit="addNewStatus(event)" class="bg-indigo-50/60 border border-indigo-100 p-4 rounded-2xl space-y-3">
+          <label class="block text-xs font-bold text-indigo-950">הוסף סטטוס חדש לרשימה:</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="new-status-label" required placeholder="כתוב שם סטטוס חדש..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white" />
+            <select id="new-status-color" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="amber">🟡 צהוב / כתום</option>
+              <option value="sky">🔵 תכלת / כחול</option>
+              <option value="indigo">🟣 סגול</option>
+              <option value="emerald">🟢 ירוק</option>
+              <option value="rose">🔴 אדום</option>
+              <option value="slate">⚪ אפור</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition cursor-pointer shrink-0">+ הוסף</button>
+          </div>
+        </form>
+        <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="statuses-list-container"></div>
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="closeModal('modal-statuses')" class="px-5 py-2 text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">סגור</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Supplier Add/Edit -->
+  <div id="modal-supplier" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 id="modal-supplier-title" class="text-lg font-bold text-slate-900">הוספת ספק חדש</h3>
+        <button type="button" onclick="closeModal('modal-supplier')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-supplier" onsubmit="saveSupplier(event)" class="p-6 space-y-4">
+        <input type="hidden" id="sup-id" />
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">שם הספק / בעל המקצוע *</label>
+          <input type="text" id="sup-name" required placeholder="לדוגמה: דפוס האות / יעל עריכה לשונית" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">איש קשר</label>
+            <input type="text" id="sup-contact" placeholder="שם מלא" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">טלפון *</label>
+            <input type="tel" id="sup-phone" required placeholder="052-0000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">תחום התמחות *</label>
+            <input type="text" id="sup-category" required placeholder="הקלדה / עריכה / עימוד / דפוס" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">תנאי תשלום</label>
+            <input type="text" id="sup-terms" placeholder="שוטף + 30 / העברה בסיום" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-supplier')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">ביטול</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer">שמור ספק</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manual Transaction Add/Edit -->
+  <div id="modal-transaction" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden fade-in my-auto">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 id="modal-tx-title" class="text-lg font-bold text-slate-900">הוספת תנועה ידנית מפורטת</h3>
+          <p class="text-xs text-slate-500">תיעוד מקור ההכנסה או יעד ההוצאה, אמצעי תשלום ואסמכתא</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-transaction')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-transaction" onsubmit="saveTransaction(event)" class="p-6 space-y-4">
+        <input type="hidden" id="tx-edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="tx-type" value="הכנסה" checked class="peer sr-only" onchange="toggleTxRelatedFields()" />
+            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center font-bold text-sm text-slate-700 peer-checked:text-emerald-800 transition">
+              + הכנסה (תקבול)
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="tx-type" value="הוצאה" class="peer sr-only" onchange="toggleTxRelatedFields()" />
+            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center font-bold text-sm text-slate-700 peer-checked:text-rose-800 transition">
+              - הוצאה (תשלום)
+            </div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="tx-related-label" class="block text-sm font-semibold text-slate-700 mb-1">ממי התקבל התשלום (לקוח)</label>
+            <select id="tx-related" onchange="handleTxRelatedSelectChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white"></select>
+          </div>
+          <div>
+            <label id="tx-custom-entity-label" class="block text-sm font-semibold text-slate-700 mb-1">או שם גורם חיצוני</label>
+            <input type="text" id="tx-custom-entity" placeholder="אם לא נבחר מהרשימה..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ממה זה נובע (מוצר / שירות) *</label>
+            <input type="text" id="tx-service" required placeholder="לדוגמה: עריכה לשונית, הדפסה, שיווק..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">קטגוריה</label>
+            <input type="text" id="tx-category" placeholder="הפקת ספרים / תשלום לספק / משרד" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">סכום (₪) *</label>
+            <input type="number" id="tx-amount" min="1" step="1" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">אמצעי תשלום</label>
+            <select id="tx-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white">
+              <option value="העברה בנקאית">העברה בנקאית</option>
+              <option value="אשראי">אשראי</option>
+              <option value="מזומן">מזומן</option>
+              <option value="צ'ק">צ'ק</option>
+              <option value="ביט / פייבוקס">ביט / פייבוקס</option>
+              <option value="אחר">אחר</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">תאריך *</label>
+            <input type="date" id="tx-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">אסמכתא / חשבונית</label>
+            <input type="text" id="tx-reference" placeholder="קבלה #104" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">פירוט והערות</label>
+            <input type="text" id="tx-desc" placeholder="הסבר חופשי על התנועה..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">ביטול</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer">שמור תנועה</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Transaction Drill-Down Detail -->
+  <div id="modal-tx-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-tx-detail-content" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden fade-in my-auto"></div>
+  </div>
+
+  <!-- Modal: Confirm Action -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 fade-in">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900">אישור פעולה</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6">האם אתה בטוח?</p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">ביטול</button>
+        <button type="button" id="confirm-btn" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition cursor-pointer">אישור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    const STORAGE_KEY = 'ktavim_crm_v3';
+    const VIEW_MODE_KEY = 'ktavim_customer_view_mode';
+    const CUSTOM_LOGO_KEY = 'ktavim_custom_logo_dataurl';
+
+    const defaultStatuses = [
+      { id: 'st1', label: 'לקוח ממתין להצעת מחיר', color: 'indigo' },
+      { id: 'st2', label: 'נשלח ללקוח אחרי עיבוד להגהה', color: 'sky' },
+      { id: 'st3', label: 'נשלח ללקוח אחרי עריכה להגהה', color: 'sky' },
+      { id: 'st4', label: 'עבודה בתהליך הקלדה', color: 'amber' },
+      { id: 'st5', label: 'עבודה הסתיימה', color: 'emerald' },
+      { id: 'st6', label: 'שוחחתי עם הלקוח להבנת הצרכים', color: 'slate' }
+    ];
+
+    const defaultData = {
+      statuses: JSON.parse(JSON.stringify(defaultStatuses)),
+      customers: [
+        {
+          id: 'c1',
+          name: 'הרב יעקב פרידמן',
+          phone: '052-7619204',
+          email: 'y.friedman@gmail.com',
+          city: 'בני ברק, רבי עקיבא 88',
+          status: 'עבודה בתהליך הקלדה',
+          notes: 'ספר חידושים על הש״ס - כ-320 עמודים, כריכה קשה עם הטבעת זהב.'
+        },
+        {
+          id: 'c2',
+          name: 'ד״ר אסתר רוזנברג',
+          phone: '054-4829103',
+          email: 'esther.r@mail.com',
+          city: 'ירושלים, רחביה',
+          status: 'נשלח ללקוח אחרי עריכה להגהה',
+          notes: 'ספר זיכרונות משפחתי כולל שילוב תמונות היסטוריות.'
+        },
+        {
+          id: 'c3',
+          name: 'משה שטרן',
+          phone: '050-3928174',
+          email: 'mstern@walla.co.il',
+          city: 'פתח תקווה',
+          status: 'לקוח ממתין להצעת מחיר',
+          notes: 'כתב יד סרוק של 180 עמודים - ביקש הצעה להקלדה, עימוד והדפסת 200 עותקים.'
+        },
+        {
+          id: 'c4',
+          name: 'הרב שלמה בלומנטל',
+          phone: '053-3182940',
+          email: 'sb.books@gmail.com',
+          city: 'מודיעין עילית',
+          status: 'עבודה הסתיימה',
+          notes: 'הספר הודפס ונמסר במלואו.'
+        },
+        {
+          id: 'c5',
+          name: 'אביגיל מזרחי',
+          phone: '058-6712390',
+          email: 'avigail.m@gmail.com',
+          city: 'אלעד',
+          status: 'שוחחתי עם הלקוח להבנת הצרכים',
+          notes: 'ספר ילדים מאויר - צריכה לשלוח את הטקסטים בוורד השבוע.'
+        }
+      ],
+      suppliers: [
+        {
+          id: 's1',
+          name: 'מכון הקלדה "אותיות"',
+          contact: 'חנה לוי',
+          phone: '052-7112233',
+          category: 'הקלדה ופענוח כתבי יד',
+          terms: 'תשלום לפי תווים בסיום'
+        },
+        {
+          id: 's2',
+          name: 'דבורה כהן - עריכה לשונית ותורנית',
+          contact: 'דבורה כהן',
+          phone: '054-8445566',
+          category: 'עריכה ועיבוד טקסט',
+          terms: 'שוטף + 15'
+        },
+        {
+          id: 's3',
+          name: 'סטודיו "ספר תורה" לעימוד',
+          contact: 'מאיר גולדשטיין',
+          phone: '050-4119988',
+          category: 'עימוד ועיצוב כריכות',
+          terms: '50% מקדמה, 50% באישור PDF'
+        },
+        {
+          id: 's4',
+          name: 'דפוס וכריכיית הכתר',
+          contact: 'אליעזר ברק',
+          phone: '03-6182299',
+          category: 'הדפסה וכריכה',
+          terms: 'שוטף + 30'
+        }
+      ],
+      orders: [
+        {
+          id: 'o1',
+          customerId: 'c1',
+          productName: 'הקלדת כתב יד (כ-400,000 תווים)',
+          supplierId: 's1',
+          deliveryStatus: 'בתהליך',
+          price: 4500,
+          cost: 2600,
+          paymentStatus: 'תשלום חלקי',
+          paymentMethod: 'העברה בנקאית',
+          paidAmount: 2000,
+          date: '2026-12-01',
+          notes: 'הוקלדו כבר 65% מכתב היד'
+        },
+        {
+          id: 'o2',
+          customerId: 'c1',
+          productName: 'עימוד ועיצוב כריכה קשה',
+          supplierId: 's3',
+          deliveryStatus: 'לא קיבל',
+          price: 3800,
+          cost: 2100,
+          paymentStatus: 'לא שולם',
+          paymentMethod: 'טרם נקבע',
+          paidAmount: '',
+          date: '2026-12-05',
+          notes: 'יתחיל מיד לאחר סיום ההקלדה'
+        },
+        {
+          id: 'o3',
+          customerId: 'c2',
+          productName: 'עריכה לשונית ועיבוד ספר זיכרונות',
+          supplierId: 's2',
+          deliveryStatus: 'נשלח',
+          price: 5200,
+          cost: 3000,
+          paymentStatus: 'תשלום חלקי',
+          paymentMethod: 'ביט / פייבוקס',
+          paidAmount: 2500,
+          date: '2026-11-24',
+          notes: 'הקובץ נשלח במייל לאישור המחברת'
+        },
+        {
+          id: 'o4',
+          customerId: 'c4',
+          productName: 'הדפסת 250 עותקים כריכה קשה',
+          supplierId: 's4',
+          deliveryStatus: 'התקבל',
+          price: 8900,
+          cost: 5400,
+          paymentStatus: 'שולם במלואו',
+          paymentMethod: "צ'ק",
+          paidAmount: 8900,
+          date: '2026-11-15',
+          notes: 'נמסר ללקוח בביתו'
+        }
+      ],
+      transactions: [
+        {
+          id: 't1',
+          type: 'הכנסה',
+          service: 'פרסום וסדנת כתיבה יוצרת',
+          description: 'השתתפות קבוצתית בסדנת כתיבה והוצאה לאור',
+          amount: 1800,
+          method: 'העברה בנקאית',
+          reference: 'קבלה #410',
+          date: '2026-12-04',
+          category: 'הכנסות נוספות',
+          relatedType: 'external',
+          relatedId: '',
+          relatedName: 'סדנת כתיבה - קבוצת חורף'
+        },
+        {
+          id: 't2',
+          type: 'הוצאה',
+          service: 'פרסום ממומן ורכישת גופנים לעימוד',
+          description: 'הוצאות שיווק ותוכנות הפקה חודשיות',
+          amount: 850,
+          method: 'אשראי',
+          reference: 'חשבונית 9021',
+          date: '2026-12-03',
+          category: 'הוצאות תפעול ושיווק',
+          relatedType: 'external',
+          relatedId: '',
+          relatedName: 'הוצאות משרד ושיווק'
+        }
+      ]
+    };
+
+    let state = {
+      data: null,
+      activeTab: 'customers',
+      selectedCustomerId: null,
+      customerViewMode: 'rows',
+      customerSearch: '',
+      customerStatusFilter: 'all',
+      txFilter: 'all',
+      txSearch: '',
+      txCustomerFilter: 'all',
+      txSupplierFilter: 'all',
+      txMethodFilter: 'all',
+      txBreakdownTab: 'income'
+    };
+
+    // ================= INITIALIZATION & STORAGE =================
+    function loadValidatedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ktavim_crm_v2');
+        if (!raw) return JSON.parse(JSON.stringify(defaultData));
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return JSON.parse(JSON.stringify(defaultData));
+
+        if (!Array.isArray(parsed.customers) || parsed.customers.length === 0) {
+          parsed.customers = JSON.parse(JSON.stringify(defaultData.customers));
+        }
+        if (!Array.isArray(parsed.suppliers) || parsed.suppliers.length === 0) {
+          parsed.suppliers = JSON.parse(JSON.stringify(defaultData.suppliers));
+        }
+        if (!Array.isArray(parsed.orders)) {
+          parsed.orders = JSON.parse(JSON.stringify(defaultData.orders));
+        }
+        if (!Array.isArray(parsed.transactions)) {
+          parsed.transactions = JSON.parse(JSON.stringify(defaultData.transactions));
+        }
+        if (!Array.isArray(parsed.statuses) || parsed.statuses.length === 0) {
+          parsed.statuses = JSON.parse(JSON.stringify(defaultStatuses));
+        }
+
+        // Normalize legacy orders to ensure deliveryStatus exists
+        parsed.orders.forEach(o => {
+          if (!o.deliveryStatus) {
+            o.deliveryStatus = ['בתהליך', 'נשלח', 'התקבל', 'לא קיבל'].includes(o.status) ? o.status : 'בתהליך';
+          }
+        });
+
+        return parsed;
+      } catch (err) {
+        console.warn('Resetting corrupted storage to defaultData:', err);
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.error('Error saving to localStorage:', e);
+      }
+    }
+
+    function initApp() {
+      try {
+        state.data = loadValidatedData();
+        state.customerViewMode = localStorage.getItem(VIEW_MODE_KEY) || 'rows';
+        saveData();
+        renderHeaderLogo();
+        renderAll();
+      } catch (err) {
+        console.error('Critical init error:', err);
+        state.data = JSON.parse(JSON.stringify(defaultData));
+        renderHeaderLogo();
+        renderAll();
+      }
+    }
+
+    // ================= HELPER UTILITIES =================
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCurrency(num) {
+      const val = Number(num || 0);
+      return '₪' + val.toLocaleString('he-IL');
+    }
+
+    function getNumericPaid(order) {
+      if (!order) return 0;
+      if (order.paidAmount !== '' && order.paidAmount !== null && order.paidAmount !== undefined && !isNaN(Number(order.paidAmount))) {
+        return Number(order.paidAmount);
+      }
+      if (order.paymentStatus === 'שולם במלואו') {
+        return Number(order.price || 0);
+      }
+      return 0;
+    }
+
+    function getStatusBadgeClasses(statusLabel) {
+      const found = state.data.statuses.find(s => s.label === statusLabel);
+      const color = found ? found.color : 'indigo';
+      const map = {
+        amber: { bg: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
+        sky: { bg: 'bg-sky-50 text-sky-800 border-sky-200', dot: 'bg-sky-500' },
+        indigo: { bg: 'bg-indigo-50 text-indigo-800 border-indigo-200', dot: 'bg-indigo-600' },
+        emerald: { bg: 'bg-emerald-50 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' },
+        rose: { bg: 'bg-rose-50 text-rose-800 border-rose-200', dot: 'bg-rose-500' },
+        slate: { bg: 'bg-slate-100 text-slate-700 border-slate-200', dot: 'bg-slate-500' }
+      };
+      return map[color] || map.indigo;
+    }
+
+    function getDeliveryBadgeClasses(deliveryStatus) {
+      switch (deliveryStatus) {
+        case 'התקבל':
+          return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'נשלח':
+          return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'לא קיבל':
+          return 'bg-rose-50 text-rose-700 border-rose-200';
+        case 'בתהליך':
+        default:
+          return 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+      toast.className = `${bg} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 fade-in pointer-events-auto`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function updateBadges() {
+      const ledger = getDetailedLedger();
+      document.getElementById('badge-customers').textContent = state.data.customers.length;
+      document.getElementById('badge-suppliers').textContent = state.data.suppliers.length;
+      document.getElementById('badge-transactions').textContent = ledger.length;
+    }
+
+    // ================= LOGO RENDERING =================
+    function renderHeaderLogo() {
+      const container = document.getElementById('header-logo-container');
+      if (!container) return;
+      const customLogoUrl = localStorage.getItem(CUSTOM_LOGO_KEY);
+      if (customLogoUrl) {
+        container.innerHTML = `<img src="${customLogoUrl}" alt="לוגו כתבים - הפקת ספרים" class="h-12 sm:h-14 w-auto object-contain" />`;
+        return;
+      }
+      container.innerHTML = `
+        <svg viewBox="0 0 320 128" class="h-12 sm:h-14 w-auto select-none" aria-label="כתבים - הפקת ספרים">
+          <defs>
+            <path id="topArch" d="M 92,34 Q 160,14 228,34" fill="none" />
+          </defs>
+          <text fill="#4338ca" font-family="'Frank Ruhl Libre', serif" font-weight="700" font-size="16" letter-spacing="0.5">
+            <textPath href="#topArch" startOffset="50%" text-anchor="middle">הפקת ספרים</textPath>
+          </text>
+          <text x="160" y="84" text-anchor="middle" fill="#4338ca" font-family="'Frank Ruhl Libre', serif" font-weight="900" font-size="68" letter-spacing="-1">כתבים</text>
+          <path d="M 146,84 Q 158,76 168,85 Q 178,76 190,84" fill="none" stroke="#0b0b0f" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M 149,80 Q 158,73 167,81" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 169,81 Q 178,73 187,80" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="246" cy="65" r="5" fill="#d96b27" />
+          <circle cx="151" cy="96" r="5" fill="#d96b27" />
+          <text x="160" y="116" text-anchor="middle" fill="#4338ca" font-family="'Assistant', sans-serif" font-weight="700" font-size="14.5" letter-spacing="0.3">מכתב היד - עד לספר מודפס</text>
+        </svg>
+      `;
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          localStorage.setItem(CUSTOM_LOGO_KEY, e.target.result);
+          renderHeaderLogo();
+          showToast('הלוגו הועלה ונשמר בראש המערכת');
+        } catch (err) {
+          showToast('התמונה גדולה מדי לשמירה מקומית', 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ================= UNIFIED DETAILED LEDGER =================
+    function getDetailedLedger() {
+      const ledger = [];
+
+      // 1. Live Order Payments (Income) & Supplier Costs (Expenses)
+      state.data.orders.forEach(order => {
+        const customer = state.data.customers.find(c => c.id === order.customerId);
+        const supplier = state.data.suppliers.find(s => s.id === order.supplierId);
+        const paidNum = getNumericPaid(order);
+        const costNum = Number(order.cost || 0);
+
+        if (paidNum > 0) {
+          ledger.push({
+            ledgerId: 'ord_in_' + order.id,
+            sourceType: 'order_income',
+            rawTx: null,
+            orderObj: order,
+            type: 'הכנסה',
+            date: order.date || '2026-12-01',
+            amount: paidNum,
+            entityName: customer ? customer.name : 'לקוח לא ידוע',
+            customerId: customer ? customer.id : '',
+            supplierId: supplier ? supplier.id : '',
+            serviceName: order.productName,
+            category: order.paymentStatus || 'תשלום לקוח',
+            method: order.paymentMethod || 'טרם נקבע',
+            reference: `כרטיס לקוח (${order.paymentStatus || 'שולם'})`,
+            notes: order.notes || `תשלום עבור "${order.productName}" מתוך סך עסקה של ${formatCurrency(order.price)}`
+          });
+        }
+
+        if (costNum > 0) {
+          ledger.push({
+            ledgerId: 'ord_out_' + order.id,
+            sourceType: 'order_expense',
+            rawTx: null,
+            orderObj: order,
+            type: 'הוצאה',
+            date: order.date || '2026-12-01',
+            amount: costNum,
+            entityName: supplier ? supplier.name : 'ספק לא ידוע',
+            customerId: customer ? customer.id : '',
+            supplierId: supplier ? supplier.id : '',
+            serviceName: order.productName,
+            category: supplier ? supplier.category : 'עלות ספק',
+            method: 'התחשבנות ספק',
+            reference: `עלות ביצוע ללקוח: ${customer ? customer.name : ''}`,
+            notes: order.notes || `עלות ספק עבור ביצוע "${order.productName}" ללקוח ${customer ? customer.name : ''}`
+          });
+        }
+      });
+
+      // 2. Manual Additional Transactions
+      state.data.transactions.forEach(tx => {
+        let resolvedCustomer = null;
+        let resolvedSupplier = null;
+        if (tx.relatedType === 'customer' && tx.relatedId) {
+          resolvedCustomer = state.data.customers.find(c => c.id === tx.relatedId) || null;
+        } else if (tx.relatedType === 'supplier' && tx.relatedId) {
+          resolvedSupplier = state.data.suppliers.find(s => s.id === tx.relatedId) || null;
+        }
+
+        const entityName = tx.relatedName || (resolvedCustomer ? resolvedCustomer.name : (resolvedSupplier ? resolvedSupplier.name : 'כללי'));
+        ledger.push({
+          ledgerId: 'tx_' + tx.id,
+          sourceType: 'manual',
+          rawTx: tx,
+          orderObj: null,
+          type: tx.type,
+          date: tx.date || '2026-12-01',
+          amount: Number(tx.amount || 0),
+          entityName,
+          customerId: resolvedCustomer ? resolvedCustomer.id : '',
+          supplierId: resolvedSupplier ? resolvedSupplier.id : '',
+          serviceName: tx.service || tx.description || 'תנועה ידנית',
+          category: tx.category || (tx.type === 'הכנסה' ? 'הפקת ספרים' : 'הוצאה כללית'),
+          method: tx.method || 'לא צוין',
+          reference: tx.reference || 'רישום ידני',
+          notes: tx.description || ''
+        });
+      });
+
+      return ledger.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    // ================= KPI SUMMARY BAR =================
+    function renderKPIs() {
+      const ledger = getDetailedLedger();
+      const totalDealsPrice = state.data.orders.reduce((sum, o) => sum + Number(o.price || 0), 0);
+      const totalActualPaidFromOrders = state.data.orders.reduce((sum, o) => sum + getNumericPaid(o), 0);
+      const totalRemainingToCollect = Math.max(0, totalDealsPrice - totalActualPaidFromOrders);
+
+      const totalIncomeTx = ledger.filter(t => t.type === 'הכנסה').reduce((sum, t) => sum + t.amount, 0);
+      const totalExpenseTx = ledger.filter(t => t.type === 'הוצאה').reduce((sum, t) => sum + t.amount, 0);
+      const activeJobsCount = state.data.orders.filter(o => o.deliveryStatus !== 'התקבל').length;
+
+      document.getElementById('kpi-section').innerHTML = `
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-1">סך הכנסות בפועל</p>
+            <p class="text-2xl font-extrabold text-emerald-600 font-display">${formatCurrency(totalIncomeTx)}</p>
+            <p class="text-xs text-slate-400 mt-1">מתוך ${formatCurrency(totalDealsPrice)} סך עסקאות</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-1">סך הוצאות (ספקים ותפעול)</p>
+            <p class="text-2xl font-extrabold text-rose-600 font-display">${formatCurrency(totalExpenseTx)}</p>
+            <p class="text-xs text-slate-400 mt-1">רווח תזרימי: ${formatCurrency(totalIncomeTx - totalExpenseTx)}</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-1">יתרה לגבייה מלקוחות</p>
+            <p class="text-2xl font-extrabold text-amber-600 font-display">${formatCurrency(totalRemainingToCollect)}</p>
+            <p class="text-xs text-slate-400 mt-1">שולם בהזמנות: ${formatCurrency(totalActualPaidFromOrders)}</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-1">עבודות פעילות בהפקה</p>
+            <p class="text-2xl font-extrabold text-indigo-600 font-display">${activeJobsCount}</p>
+            <p class="text-xs text-slate-400 mt-1">מתוך ${state.data.orders.length} מוצרים רשומים</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= NAVIGATION & MASTER RENDER =================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      if (tabName !== 'customers') {
+        state.selectedCustomerId = null;
+      }
+      renderAll();
+    }
+
+    function updateTabStyles() {
+      ['customers', 'suppliers', 'transactions'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const badge = document.getElementById(`badge-${t}`);
+        if (!btn || !badge) return;
+        if (state.activeTab === t) {
+          btn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-xs';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-white/20 text-white';
+        } else {
+          btn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+      });
+    }
+
+    function renderAll() {
+      updateBadges();
+      renderKPIs();
+      updateTabStyles();
+
+      const viewContainer = document.getElementById('app-view');
+      if (!viewContainer) return;
+
+      if (state.activeTab === 'customers') {
+        if (state.selectedCustomerId) {
+          viewContainer.innerHTML = renderCustomerDetailView(state.selectedCustomerId);
+        } else {
+          viewContainer.innerHTML = renderCustomersListView();
+        }
+      } else if (state.activeTab === 'suppliers') {
+        viewContainer.innerHTML = renderSuppliersView();
+      } else if (state.activeTab === 'transactions') {
+        viewContainer.innerHTML = renderTransactionsView();
+      }
+    }
+
+    function setCustomerViewMode(mode) {
+      state.customerViewMode = mode;
+      localStorage.setItem(VIEW_MODE_KEY, mode);
+      renderAll();
+    }
+
+    // ================= TAB 1: CUSTOMERS LIST =================
+    function renderCustomersListView() {
+      const searchLower = state.customerSearch.trim().toLowerCase();
+
+      const filteredCustomers = state.data.customers.filter(cust => {
+        const currentStatus = cust.status || state.data.statuses[0]?.label || '';
+        if (state.customerStatusFilter !== 'all' && currentStatus !== state.customerStatusFilter) {
+          return false;
+        }
+        if (!searchLower) return true;
+        return (
+          cust.name.toLowerCase().includes(searchLower) ||
+          cust.phone.toLowerCase().includes(searchLower) ||
+          (cust.city && cust.city.toLowerCase().includes(searchLower)) ||
+          currentStatus.toLowerCase().includes(searchLower)
+        );
+      });
+
+      const statusFilterOptions = state.data.statuses.map(st =>
+        `<option value="${escapeHTML(st.label)}" ${state.customerStatusFilter === st.label ? 'selected' : ''}>${escapeHTML(st.label)}</option>`
+      ).join('');
+
+      let contentHTML = '';
+      if (filteredCustomers.length === 0) {
+        contentHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <p class="text-slate-500 font-medium mb-3">לא נמצאו לקוחות התואמים לחיפוש או לסינון.</p>
+            <button type="button" onclick="openCustomerModal()" class="px-4 py-2 bg-indigo-50 text-indigo-700 font-bold text-sm rounded-xl hover:bg-indigo-100 transition cursor-pointer">+ לקוח חדש</button>
+          </div>
+        `;
+      } else if (state.customerViewMode === 'rows') {
+        const rowsHTML = filteredCustomers.map((cust, index) => {
+          const custOrders = state.data.orders.filter(o => o.customerId === cust.id);
+          const totalPrice = custOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+          const totalPaid = custOrders.reduce((s, o) => s + getNumericPaid(o), 0);
+          const remaining = Math.max(0, totalPrice - totalPaid);
+          const custStatus = cust.status || state.data.statuses[0]?.label || '';
+          const statusCls = getStatusBadgeClasses(custStatus);
+
+          const statusOptions = state.data.statuses.map(st =>
+            `<option value="${escapeHTML(st.label)}" ${st.label === custStatus ? 'selected' : ''}>${escapeHTML(st.label)}</option>`
+          ).join('');
+
+          return `
+            <tr class="hover:bg-indigo-50/40 transition border-b border-slate-100 last:border-none">
+              <td class="py-2.5 px-3 text-xs text-slate-400 font-medium w-8 text-center">${index + 1}</td>
+              <td class="py-2.5 px-3">
+                <button type="button" onclick="openCustomerDetail('${cust.id}')" class="text-right font-bold text-sm text-slate-900 hover:text-indigo-700 transition cursor-pointer block">
+                  ${escapeHTML(cust.name)}
+                </button>
+                ${cust.notes ? `<span class="text-[11px] text-slate-400 line-clamp-1 max-w-xs">${escapeHTML(cust.notes)}</span>` : ''}
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${escapeHTML(cust.phone)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <select
+                  onchange="updateCustomerStatusInline('${cust.id}', this.value)"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg border ${statusCls.bg} focus:outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer max-w-[240px]"
+                >
+                  ${statusOptions}
+                </select>
+              </td>
+              <td class="py-2.5 px-3 text-xs font-semibold text-slate-700 whitespace-nowrap text-center">
+                <span class="bg-slate-100 px-2 py-0.5 rounded-md">${custOrders.length}</span>
+              </td>
+              <td class="py-2.5 px-3 text-xs font-bold text-slate-800 whitespace-nowrap">${formatCurrency(totalPrice)}</td>
+              <td class="py-2.5 px-3 text-xs font-bold text-emerald-700 whitespace-nowrap">${totalPaid > 0 ? formatCurrency(totalPaid) : '<span class="text-slate-400 font-normal">₪0</span>'}</td>
+              <td class="py-2.5 px-3 text-xs font-extrabold whitespace-nowrap ${remaining > 0 ? 'text-amber-700' : 'text-slate-400'}">
+                ${remaining > 0 ? formatCurrency(remaining) : 'שולם'}
+              </td>
+              <td class="py-2.5 px-3 text-left whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="openCustomerDetail('${cust.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">
+                    פתח כרטיס לקוח
+                  </button>
+                  <button type="button" onclick="openCustomerModal('${cust.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition cursor-pointer" title="ערוך פרטי לקוח">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        contentHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500">
+                    <th class="py-2.5 px-3 text-center">#</th>
+                    <th class="py-2.5 px-3">שם הלקוח / המחבר</th>
+                    <th class="py-2.5 px-3">טלפון</th>
+                    <th class="py-2.5 px-3">סטטוס לקוח</th>
+                    <th class="py-2.5 px-3 text-center">עבודות</th>
+                    <th class="py-2.5 px-3">סך עסקאות</th>
+                    <th class="py-2.5 px-3">שולם בפועל</th>
+                    <th class="py-2.5 px-3">יתרה לתשלום</th>
+                    <th class="py-2.5 px-3 text-left">פעולות</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHTML}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        const cardsHTML = filteredCustomers.map(cust => {
+          const custOrders = state.data.orders.filter(o => o.customerId === cust.id);
+          const totalPrice = custOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+          const totalPaid = custOrders.reduce((s, o) => s + getNumericPaid(o), 0);
+          const remaining = Math.max(0, totalPrice - totalPaid);
+          const custStatus = cust.status || state.data.statuses[0]?.label || '';
+          const statusCls = getStatusBadgeClasses(custStatus);
+
+          const supplierIds = [...new Set(custOrders.map(o => o.supplierId))];
+          const supplierNames = supplierIds
+            .map(sid => state.data.suppliers.find(s => s.id === sid)?.name)
+            .filter(Boolean);
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-indigo-300 transition flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-base flex items-center justify-center shrink-0">
+                      ${escapeHTML(cust.name.charAt(0))}
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHTML(cust.name)}</h3>
+                      <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(cust.phone)}${cust.city ? ` • ${escapeHTML(cust.city)}` : ''}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${statusCls.bg}">
+                    <span class="w-1.5 h-1.5 rounded-full ${statusCls.dot}"></span>
+                    ${escapeHTML(custStatus)}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 mb-3 text-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">סך עסקאות</span>
+                    <span class="text-xs font-bold text-slate-800">${formatCurrency(totalPrice)}</span>
+                  </div>
+                  <div class="border-x border-slate-200">
+                    <span class="text-[10px] text-slate-500 block">שולם בפועל</span>
+                    <span class="text-xs font-bold text-emerald-700">${formatCurrency(totalPaid)}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">יתרה</span>
+                    <span class="text-xs font-bold ${remaining > 0 ? 'text-amber-700' : 'text-slate-400'}">${formatCurrency(remaining)}</span>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <span class="text-[11px] font-semibold text-slate-400">ספקים משויכים (${custOrders.length} עבודות):</span>
+                  <div class="flex flex-wrap gap-1">
+                    ${supplierNames.length > 0
+                      ? supplierNames.map(name => `<span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium">${escapeHTML(name)}</span>`).join('')
+                      : `<span class="text-xs text-slate-400 italic">טרם שויכו ספקים</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button type="button" onclick="openCustomerDetail('${cust.id}')" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-xs transition cursor-pointer">
+                  <span>פתח כרטיס לקוח</span>
+                  <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+                <button type="button" onclick="openCustomerModal('${cust.id}')" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition cursor-pointer" title="ערוך פרטי לקוח">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        contentHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${cardsHTML}</div>`;
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+              <div class="relative flex-1 max-w-sm">
+                <input
+                  type="text"
+                  value="${escapeHTML(state.customerSearch)}"
+                  oninput="handleCustomerSearch(this.value)"
+                  placeholder="חיפוש לפי שם, טלפון, עיר או סטטוס..."
+                  class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm"
+                />
+                <svg class="w-4 h-4 text-slate-400 absolute right-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              </div>
+
+              <select
+                onchange="handleCustomerStatusFilter(this.value)"
+                class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 focus:border-indigo-500 outline-none cursor-pointer"
+              >
+                <option value="all" ${state.customerStatusFilter === 'all' ? 'selected' : ''}>כל הסטטוסים (${state.data.customers.length})</option>
+                ${statusFilterOptions}
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70">
+                <button
+                  type="button"
+                  onclick="setCustomerViewMode('rows')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${state.customerViewMode === 'rows' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                  <span>תצוגת שורות</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="setCustomerViewMode('cards')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${state.customerViewMode === 'cards' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                  <span>תצוגת כרטיסיות</span>
+                </button>
+              </div>
+
+              <button type="button" onclick="openCustomerModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-xs transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>+ לקוח חדש</span>
+              </button>
+            </div>
+          </div>
+
+          ${contentHTML}
+        </div>
+      `;
+    }
+
+    function handleCustomerSearch(val) {
+      state.customerSearch = val;
+      renderAll();
+    }
+
+    function handleCustomerStatusFilter(val) {
+      state.customerStatusFilter = val;
+      renderAll();
+    }
+
+    function updateCustomerStatusInline(customerId, newStatus) {
+      const cust = state.data.customers.find(c => c.id === customerId);
+      if (cust) {
+        cust.status = newStatus;
+        saveData();
+        renderAll();
+        showToast(`סטטוס הלקוח עודכן ל-"${newStatus}"`);
+      }
+    }
+
+    // ================= CUSTOMER DETAIL VIEW (כרטיס לקוח) =================
+    function openCustomerDetail(customerId) {
+      state.selectedCustomerId = customerId;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToCustomersList() {
+      state.selectedCustomerId = null;
+      renderAll();
+    }
+
+    function renderCustomerDetailView(customerId) {
+      const customer = state.data.customers.find(c => c.id === customerId);
+      if (!customer) {
+        state.selectedCustomerId = null;
+        return renderCustomersListView();
+      }
+
+      const orders = state.data.orders.filter(o => o.customerId === customer.id);
+      const totalCustomerPrice = orders.reduce((sum, o) => sum + Number(o.price || 0), 0);
+      const totalActualPaid = orders.reduce((sum, o) => sum + getNumericPaid(o), 0);
+      const totalRemaining = Math.max(0, totalCustomerPrice - totalActualPaid);
+      const totalSupplierCost = orders.reduce((sum, o) => sum + Number(o.cost || 0), 0);
+
+      const custStatus = customer.status || state.data.statuses[0]?.label || '';
+      const custStatusCls = getStatusBadgeClasses(custStatus);
+      const customerStatusOptions = state.data.statuses.map(st =>
+        `<option value="${escapeHTML(st.label)}" ${st.label === custStatus ? 'selected' : ''}>${escapeHTML(st.label)}</option>`
+      ).join('');
+
+      const ordersHTML = orders.map(order => {
+        const deliveryStatus = order.deliveryStatus || 'בתהליך';
+        const deliveryBadgeCls = getDeliveryBadgeClasses(deliveryStatus);
+        const profit = Number(order.price || 0) - Number(order.cost || 0);
+        const paidNum = getNumericPaid(order);
+        const remainingOrder = Math.max(0, Number(order.price || 0) - paidNum);
+        const payStatus = order.paymentStatus || 'לא שולם';
+        const payMethod = order.paymentMethod || 'טרם נקבע';
+
+        const supplierOptions = state.data.suppliers.map(s =>
+          `<option value="${s.id}" ${s.id === order.supplierId ? 'selected' : ''}>${escapeHTML(s.name)} (${escapeHTML(s.category)})</option>`
+        ).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs hover:border-indigo-300 transition space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(order.productName)}</h4>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${deliveryBadgeCls}">${escapeHTML(deliveryStatus)}</span>
+                </div>
+                <p class="text-xs text-slate-500">תאריך פתיחה: ${escapeHTML(order.date)}${order.notes ? ` • ${escapeHTML(order.notes)}` : ''}</p>
+              </div>
+
+              <div class="flex items-center gap-1.5 self-start">
+                <button type="button" onclick="openOrderModal('${customer.id}', '${order.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-bold transition cursor-pointer">
+                  ערוך מוצר ותשלום
+                </button>
+                <button type="button" onclick="confirmDeleteOrder('${order.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer" title="מחק מוצר">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Controls: Supplier per Product & Delivery Status -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">ספק מבצע למוצר זה:</label>
+                <select onchange="updateOrderFieldInline('${order.id}', 'supplierId', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-indigo-500 outline-none cursor-pointer">
+                  ${supplierOptions}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">איפה זה עומד אצל הלקוח:</label>
+                <select onchange="updateOrderFieldInline('${order.id}', 'deliveryStatus', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border ${deliveryBadgeCls} text-xs font-bold focus:outline-none cursor-pointer">
+                  <option value="בתהליך" ${deliveryStatus === 'בתהליך' ? 'selected' : ''}>בתהליך</option>
+                  <option value="נשלח" ${deliveryStatus === 'נשלח' ? 'selected' : ''}>נשלח</option>
+                  <option value="התקבל" ${deliveryStatus === 'התקבל' ? 'selected' : ''}>התקבל</option>
+                  <option value="לא קיבל" ${deliveryStatus === 'לא קיבל' ? 'selected' : ''}>לא קיבל</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">מצב ואמצעי תשלום:</label>
+                <div class="flex gap-1.5">
+                  <select onchange="updateOrderPaymentStatusInline('${order.id}', this.value)" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer">
+                    <option value="לא שולם" ${payStatus === 'לא שולם' ? 'selected' : ''}>לא שולם</option>
+                    <option value="תשלום חלקי" ${payStatus === 'תשלום חלקי' ? 'selected' : ''}>תשלום חלקי</option>
+                    <option value="שולם במלואו" ${payStatus === 'שולם במלואו' ? 'selected' : ''}>שולם במלואו</option>
+                  </select>
+                  <select onchange="updateOrderFieldInline('${order.id}', 'paymentMethod', this.value)" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer">
+                    <option value="טרם נקבע" ${payMethod === 'טרם נקבע' ? 'selected' : ''}>טרם נקבע</option>
+                    <option value="העברה בנקאית" ${payMethod === 'העברה בנקאית' ? 'selected' : ''}>העברה בנקאית</option>
+                    <option value="אשראי" ${payMethod === 'אשראי' ? 'selected' : ''}>אשראי</option>
+                    <option value="מזומן" ${payMethod === 'מזומן' ? 'selected' : ''}>מזומן</option>
+                    <option value="צ'ק" ${payMethod === "צ'ק" ? 'selected' : ''}>צ'ק</option>
+                    <option value="ביט / פייבוקס" ${payMethod === 'ביט / פייבוקס' ? 'selected' : ''}>ביט / פייבוקס</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">כמה שולם בפועל (₪):</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="${order.paidAmount !== undefined && order.paidAmount !== null ? order.paidAmount : ''}"
+                  placeholder="הזן סכום ששולם..."
+                  onchange="updateOrderPaidInline('${order.id}', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-emerald-700 focus:border-emerald-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Financial Summary Bar for Order -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+              <div class="flex flex-wrap items-center gap-4">
+                <span>מחיר ללקוח: <strong class="text-slate-900">${formatCurrency(order.price)}</strong></span>
+                <span>שולם בפועל: <strong class="text-emerald-700">${formatCurrency(paidNum)}</strong></span>
+                <span>יתרה לתשלום: <strong class="${remainingOrder > 0 ? 'text-amber-700' : 'text-slate-400'}">${formatCurrency(remainingOrder)}</strong></span>
+              </div>
+              <div class="flex items-center gap-3 text-slate-500">
+                <span>עלות ספק: <strong>${formatCurrency(order.cost)}</strong></span>
+                <span>רווח: <strong class="${profit >= 0 ? 'text-indigo-700' : 'text-rose-700'}">${formatCurrency(profit)}</strong></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-5">
+          <!-- Back Bar -->
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="backToCustomersList()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              <span>חזרה לרשימת הלקוחות</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openCustomerModal('${customer.id}')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-bold transition cursor-pointer">
+                ערוך פרטי לקוח
+              </button>
+              <button type="button" onclick="confirmDeleteCustomer('${customer.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">
+                מחק לקוח
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Header Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-xs">
+                  ${escapeHTML(customer.name.charAt(0))}
+                </div>
+                <div class="space-y-1">
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHTML(customer.name)}</h2>
+                  <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600">
+                    <span>📞 ${escapeHTML(customer.phone)}</span>
+                    ${customer.email ? `<span>✉️ ${escapeHTML(customer.email)}</span>` : ''}
+                    ${customer.city ? `<span>📍 ${escapeHTML(customer.city)}</span>` : ''}
+                  </div>
+                  ${customer.notes ? `<p class="text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 mt-1.5">${escapeHTML(customer.notes)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:items-end gap-2">
+                <label class="text-[11px] font-bold text-slate-400">סטטוס כללי בכרטסת:</label>
+                <select
+                  onchange="updateCustomerStatusInline('${customer.id}', this.value)"
+                  class="px-3.5 py-2 rounded-xl border ${custStatusCls.bg} text-xs sm:text-sm font-bold focus:outline-none cursor-pointer"
+                >
+                  ${customerStatusOptions}
+                </select>
+              </div>
+            </div>
+
+            <!-- Financial Summary Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="text-[11px] text-slate-500 block">סך עסקאות ללקוח</span>
+                <strong class="text-lg font-extrabold text-slate-900">${formatCurrency(totalCustomerPrice)}</strong>
+              </div>
+              <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                <span class="text-[11px] text-emerald-700 block">שולם בפועל</span>
+                <strong class="text-lg font-extrabold text-emerald-700">${formatCurrency(totalActualPaid)}</strong>
+              </div>
+              <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-100">
+                <span class="text-[11px] text-amber-800 block">יתרה לתשלום</span>
+                <strong class="text-lg font-extrabold text-amber-700">${formatCurrency(totalRemaining)}</strong>
+              </div>
+              <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-100">
+                <span class="text-[11px] text-indigo-700 block">עלות ספקים כוללת</span>
+                <strong class="text-lg font-extrabold text-indigo-700">${formatCurrency(totalSupplierCost)}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Products / Jobs Section -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">מוצרים ועבודות של הלקוח (${orders.length})</h3>
+                <p class="text-xs text-slate-500">לכל מוצר ניתן לשייך ספק נפרד, לעדכן סטטוס אספקה ולעקוב אחר תשלום חלקי או מלא</p>
+              </div>
+              <button type="button" onclick="openOrderModal('${customer.id}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>+ הוסף מוצר / עבודה</span>
+              </button>
+            </div>
+
+            ${orders.length > 0
+              ? `<div class="space-y-3">${ordersHTML}</div>`
+              : `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                  <p class="text-sm text-slate-500">טרם הוזנו מוצרים או שלבי הפקה עבור לקוח זה.</p>
+                  <button type="button" onclick="openOrderModal('${customer.id}')" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 transition cursor-pointer">+ הוסף מוצר ראשון</button>
+                </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOrderFieldInline(orderId, field, value) {
+      const order = state.data.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order[field] = value;
+      saveData();
+      renderAll();
+      showToast('השינוי נשמר בכרטיס הלקוח');
+    }
+
+    function updateOrderPaymentStatusInline(orderId, newPayStatus) {
+      const order = state.data.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.paymentStatus = newPayStatus;
+      if (newPayStatus === 'שולם במלואו' && (!order.paidAmount || Number(order.paidAmount) === 0)) {
+        order.paidAmount = Number(order.price || 0);
+      } else if (newPayStatus === 'לא שולם') {
+        order.paidAmount = '';
+      }
+      saveData();
+      renderAll();
+      showToast(`מצב התשלום עודכן ל-"${newPayStatus}"`);
+    }
+
+    function updateOrderPaidInline(orderId, val) {
+      const order = state.data.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.paidAmount = val === '' ? '' : Number(val);
+      const paidNum = getNumericPaid(order);
+      const priceNum = Number(order.price || 0);
+      if (paidNum >= priceNum && priceNum > 0) {
+        order.paymentStatus = 'שולם במלואו';
+      } else if (paidNum > 0) {
+        order.paymentStatus = 'תשלום חלקי';
+      } else {
+        order.paymentStatus = 'לא שולם';
+      }
+      saveData();
+      renderAll();
+      showToast('הסכום ששולם בפועל עודכן');
+    }
+
+    // ================= TAB 2: SUPPLIERS VIEW =================
+    function renderSuppliersView() {
+      const cardsHTML = state.data.suppliers.map(sup => {
+        const supOrders = state.data.orders.filter(o => o.supplierId === sup.id);
+        const activeJobs = supOrders.filter(o => o.deliveryStatus !== 'התקבל').length;
+        const totalCost = supOrders.reduce((s, o) => s + Number(o.cost || 0), 0);
+
+        const clientNames = [...new Set(supOrders.map(o => o.customerId))]
+          .map(cid => state.data.customers.find(c => c.id === cid)?.name)
+          .filter(Boolean);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-indigo-300 transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-md mb-1.5">${escapeHTML(sup.category)}</span>
+                  <h3 class="text-base font-extrabold text-slate-900">${escapeHTML(sup.name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${sup.contact ? `איש קשר: ${escapeHTML(sup.contact)} • ` : ''}📞 ${escapeHTML(sup.phone)}</p>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openSupplierModal('${sup.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition cursor-pointer" title="ערוך ספק">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </button>
+                  <button type="button" onclick="confirmDeleteSupplier('${sup.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="מחק ספק">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-center text-xs">
+                <div>
+                  <span class="text-[10px] text-slate-400 block">סה״כ עבודות</span>
+                  <strong class="text-slate-800">${supOrders.length}</strong>
+                </div>
+                <div class="border-x border-slate-200">
+                  <span class="text-[10px] text-slate-400 block">עבודות פתוחות</span>
+                  <strong class="text-amber-700">${activeJobs}</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">סך עלות ספק</span>
+                  <strong class="text-rose-700">${formatCurrency(totalCost)}</strong>
+                </div>
+              </div>
+
+              ${sup.terms ? `<p class="text-xs text-slate-500">תנאי תשלום: <strong class="text-slate-700">${escapeHTML(sup.terms)}</strong></p>` : ''}
+
+              <div>
+                <span class="text-[11px] font-semibold text-slate-400 block mb-1">לקוחות משויכים לספק זה:</span>
+                <div class="flex flex-wrap gap-1">
+                  ${clientNames.length > 0
+                    ? clientNames.map(n => `<span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium">${escapeHTML(n)}</span>`).join('')
+                    : `<span class="text-xs text-slate-400 italic">אין לקוחות משויכים כרגע</span>`
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">ספקים ובעלי מקצוע (${state.data.suppliers.length})</h2>
+              <p class="text-xs text-slate-500">קלדנים, עורכים לשוניים, מעמדים ובתי דפוס הניתנים לשיוך לכל מוצר בנפרד</p>
+            </div>
+            <button type="button" onclick="openSupplierModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-xs transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+              <span>+ ספק חדש</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${cardsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= TAB 3: INCOME & EXPENSES (DETAILED) =================
+    function renderTransactionsView() {
+      const allLedger = getDetailedLedger();
+      const searchLower = state.txSearch.trim().toLowerCase();
+
+      const filteredTx = allLedger.filter(item => {
+        if (state.txFilter !== 'all' && item.type !== state.txFilter) return false;
+        if (state.txCustomerFilter !== 'all' && item.customerId !== state.txCustomerFilter) return false;
+        if (state.txSupplierFilter !== 'all' && item.supplierId !== state.txSupplierFilter) return false;
+        if (state.txMethodFilter !== 'all' && item.method !== state.txMethodFilter) return false;
+        if (!searchLower) return true;
+        return (
+          item.serviceName.toLowerCase().includes(searchLower) ||
+          item.entityName.toLowerCase().includes(searchLower) ||
+          item.category.toLowerCase().includes(searchLower) ||
+          item.notes.toLowerCase().includes(searchLower) ||
+          item.method.toLowerCase().includes(searchLower)
+        );
+      });
+
+      const filteredIncomeTotal = filteredTx.filter(i => i.type === 'הכנסה').reduce((s, i) => s + i.amount, 0);
+      const filteredExpenseTotal = filteredTx.filter(i => i.type === 'הוצאה').reduce((s, i) => s + i.amount, 0);
+      const filteredNet = filteredIncomeTotal - filteredExpenseTotal;
+
+      const isIncomeBreakdown = state.txBreakdownTab === 'income';
+      const breakdownItems = allLedger.filter(i => i.type === (isIncomeBreakdown ? 'הכנסה' : 'הוצאה'));
+      const breakdownTotal = breakdownItems.reduce((s, i) => s + i.amount, 0);
+
+      const byEntityMap = {};
+      breakdownItems.forEach(item => {
+        const key = item.entityName || 'כללי';
+        if (!byEntityMap[key]) byEntityMap[key] = { name: key, total: 0, count: 0 };
+        byEntityMap[key].total += item.amount;
+        byEntityMap[key].count += 1;
+      });
+      const byEntityList = Object.values(byEntityMap).sort((a, b) => b.total - a.total);
+
+      const byServiceMap = {};
+      breakdownItems.forEach(item => {
+        const key = item.serviceName || item.category || 'כללי';
+        if (!byServiceMap[key]) byServiceMap[key] = { name: key, total: 0, count: 0 };
+        byServiceMap[key].total += item.amount;
+        byServiceMap[key].count += 1;
+      });
+      const byServiceList = Object.values(byServiceMap).sort((a, b) => b.total - a.total);
+
+      const entityBreakdownHTML = byEntityList.length > 0 ? byEntityList.map(row => {
+        const pct = breakdownTotal > 0 ? Math.round((row.total / breakdownTotal) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800">${escapeHTML(row.name)} <span class="text-slate-400 font-normal">(${row.count})</span></span>
+              <span class="font-extrabold ${isIncomeBreakdown ? 'text-emerald-700' : 'text-rose-700'}">${formatCurrency(row.total)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${isIncomeBreakdown ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-slate-400 text-center py-4">אין נתונים בפילוח זה</p>`;
+
+      const serviceBreakdownHTML = byServiceList.length > 0 ? byServiceList.map(row => {
+        const pct = breakdownTotal > 0 ? Math.round((row.total / breakdownTotal) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800 truncate max-w-[65%]">${escapeHTML(row.name)}</span>
+              <span class="font-extrabold ${isIncomeBreakdown ? 'text-indigo-700' : 'text-amber-700'}">${formatCurrency(row.total)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${isIncomeBreakdown ? 'bg-indigo-500' : 'bg-amber-500'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-slate-400 text-center py-4">אין נתונים בפילוח זה</p>`;
+
+      const customerFilterOptions = state.data.customers.map(c =>
+        `<option value="${c.id}" ${state.txCustomerFilter === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`
+      ).join('');
+      const supplierFilterOptions = state.data.suppliers.map(s =>
+        `<option value="${s.id}" ${state.txSupplierFilter === s.id ? 'selected' : ''}>${escapeHTML(s.name)}</option>`
+      ).join('');
+
+      const rowsHTML = filteredTx.map(item => {
+        const isIncome = item.type === 'הכנסה';
+        return `
+          <tr onclick="openTransactionDetail('${item.ledgerId}')" class="hover:bg-indigo-50/40 transition border-b border-slate-100 last:border-none cursor-pointer group">
+            <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(item.date)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${isIncome ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                ${isIncome ? '↑ הכנסה' : '↓ הוצאה'}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition">${escapeHTML(item.entityName)}</p>
+              <span class="text-[11px] text-slate-400">${isIncome ? 'ממי התקבל' : 'למי שולם'}</span>
+            </td>
+            <td class="py-3 px-4">
+              <p class="text-sm font-semibold text-slate-800">${escapeHTML(item.serviceName)}</p>
+              ${item.notes ? `<p class="text-xs text-slate-500 line-clamp-1 max-w-xs">${escapeHTML(item.notes)}</p>` : ''}
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+              <span class="bg-slate-100 px-2.5 py-1 rounded-lg font-medium">${escapeHTML(item.method)}</span>
+            </td>
+            <td class="py-3 px-4 text-sm font-extrabold whitespace-nowrap ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isIncome ? '+' : '-'}${formatCurrency(item.amount)}
+            </td>
+            <td class="py-3 px-4 text-left whitespace-nowrap" onclick="event.stopPropagation()">
+              <button type="button" onclick="openTransactionDetail('${item.ledgerId}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-bold transition cursor-pointer">
+                פירוט מלא
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-5">
+          <!-- Breakdown Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">ממה נובעות ההכנסות וההוצאות?</h2>
+                <p class="text-xs text-slate-500">לחץ על כל שורה בטבלה למטה כדי לפתוח כרטיס פירוט מלא</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button type="button" onclick="setTxBreakdownTab('income')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${isIncomeBreakdown ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600'}">
+                  פילוח הכנסות
+                </button>
+                <button type="button" onclick="setTxBreakdownTab('expense')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${!isIncomeBreakdown ? 'bg-white text-rose-700 shadow-xs' : 'text-slate-600'}">
+                  פילוח הוצאות
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-100 space-y-3">
+                <h3 class="text-xs font-extrabold text-slate-700">${isIncomeBreakdown ? 'ממי התקבלו ההכנסות (לקוחות ומשלמים)' : 'למי שולמו ההוצאות (ספקים וגורמים)'}</h3>
+                <div class="space-y-2.5 max-h-48 overflow-y-auto">${entityBreakdownHTML}</div>
+              </div>
+              <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-100 space-y-3">
+                <h3 class="text-xs font-extrabold text-slate-700">${isIncomeBreakdown ? 'ממה נובעות ההכנסות (מוצרים ושירותים)' : 'ממה נובעות ההוצאות (סעיפים)'}</h3>
+                <div class="space-y-2.5 max-h-48 overflow-y-auto">${serviceBreakdownHTML}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter & Add Toolbar -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                  <button type="button" onclick="setTxFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${state.txFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">הכל (${allLedger.length})</button>
+                  <button type="button" onclick="setTxFilter('הכנסה')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${state.txFilter === 'הכנסה' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600'}">הכנסות</button>
+                  <button type="button" onclick="setTxFilter('הוצאה')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${state.txFilter === 'הוצאה' ? 'bg-white text-rose-700 shadow-xs' : 'text-slate-600'}">הוצאות</button>
+                </div>
+
+                <input
+                  type="text"
+                  value="${escapeHTML(state.txSearch)}"
+                  oninput="handleTxSearch(this.value)"
+                  placeholder="חיפוש לפי לקוח, ספק, מוצר..."
+                  class="flex-1 min-w-[180px] max-w-xs px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-xs sm:text-sm"
+                />
+
+                <select onchange="handleTxSubFilter('txCustomerFilter', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer">
+                  <option value="all">לקוח: הכל</option>
+                  ${customerFilterOptions}
+                </select>
+
+                <select onchange="handleTxSubFilter('txSupplierFilter', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer">
+                  <option value="all">ספק: הכל</option>
+                  ${supplierFilterOptions}
+                </select>
+              </div>
+
+              <button type="button" onclick="openTransactionModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-xs transition cursor-pointer shrink-0">
+                <span>+ תנועה ידנית חדשה</span>
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>מציג ${filteredTx.length} תנועות</span>
+              <div class="flex items-center gap-3">
+                <span>הכנסות בסינון: <strong class="text-emerald-700">${formatCurrency(filteredIncomeTotal)}</strong></span>
+                <span>הוצאות בסינון: <strong class="text-rose-700">${formatCurrency(filteredExpenseTotal)}</strong></span>
+                <span>יתרה: <strong class="${filteredNet >= 0 ? 'text-indigo-700' : 'text-rose-700'}">${formatCurrency(filteredNet)}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transactions Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500">
+                    <th class="py-3 px-4">תאריך</th>
+                    <th class="py-3 px-4">סוג</th>
+                    <th class="py-3 px-4">ממי התקבל / למי שולם</th>
+                    <th class="py-3 px-4">ממה זה נובע</th>
+                    <th class="py-3 px-4">אמצעי תשלום</th>
+                    <th class="py-3 px-4">סכום</th>
+                    <th class="py-3 px-4 text-left">פעולות</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredTx.length > 0 ? rowsHTML : `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">אין תנועות להצגה</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleTxSearch(val) { state.txSearch = val; renderAll(); }
+    function setTxFilter(filter) { state.txFilter = filter; renderAll(); }
+    function setTxBreakdownTab(tab) { state.txBreakdownTab = tab; renderAll(); }
+    function handleTxSubFilter(key, val) { state[key] = val; renderAll(); }
+
+    function openTransactionDetail(ledgerId) {
+      const item = getDetailedLedger().find(i => i.ledgerId === ledgerId);
+      if (!item) return;
+
+      const isIncome = item.type === 'הכנסה';
+      const customer = item.customerId ? state.data.customers.find(c => c.id === item.customerId) : null;
+      const supplier = item.supplierId ? state.data.suppliers.find(s => s.id === item.supplierId) : null;
+
+      let relatedHTML = '';
+      if (customer) {
+        const custOrders = state.data.orders.filter(o => o.customerId === customer.id);
+        const totalDeals = custOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+        const totalPaid = custOrders.reduce((s, o) => s + getNumericPaid(o), 0);
+        const remaining = Math.max(0, totalDeals - totalPaid);
+
+        relatedHTML += `
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold text-indigo-700">לקוח משויך</span>
+                <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(customer.name)}</h4>
+                <p class="text-xs text-slate-600">📞 ${escapeHTML(customer.phone)}</p>
+              </div>
+              <button type="button" onclick="closeModal('modal-tx-detail'); switchTab('customers'); openCustomerDetail('${customer.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">
+                לכרטיס הלקוח ←
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-white p-2.5 rounded-xl border border-indigo-100 text-center text-xs">
+              <div><span class="text-[10px] text-slate-400 block">סך עסקאות</span><strong>${formatCurrency(totalDeals)}</strong></div>
+              <div class="border-x border-slate-100"><span class="text-[10px] text-slate-400 block">שולם בפועל</span><strong class="text-emerald-700">${formatCurrency(totalPaid)}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">יתרה</span><strong class="text-amber-700">${formatCurrency(remaining)}</strong></div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (supplier) {
+        relatedHTML += `
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold text-amber-800">ספק מבצע</span>
+              <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(supplier.name)}</h4>
+              <p class="text-xs text-slate-600">${escapeHTML(supplier.category)} • 📞 ${escapeHTML(supplier.phone)}</p>
+            </div>
+            <button type="button" onclick="closeModal('modal-tx-detail'); switchTab('suppliers')" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold transition cursor-pointer">
+              לספקים ←
+            </button>
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-tx-detail-content').innerHTML = `
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between ${isIncome ? 'bg-emerald-50/70' : 'bg-rose-50/70'}">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isIncome ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${isIncome ? '↑ פירוט הכנסה' : '↓ פירוט הוצאה'}</span>
+            <span class="text-xs text-slate-500">${escapeHTML(item.date)}</span>
+          </div>
+          <button type="button" onclick="closeModal('modal-tx-detail')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">✕</button>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-xs text-slate-400 block">${isIncome ? 'ממי התקבל:' : 'למי שולם:'}</span>
+              <h3 class="text-xl font-extrabold text-slate-900">${escapeHTML(item.entityName)}</h3>
+              <p class="text-sm font-semibold text-indigo-700 mt-0.5">ממה זה נובע: ${escapeHTML(item.serviceName)}</p>
+            </div>
+            <div class="text-left bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+              <span class="text-[11px] text-slate-500 block">סכום</span>
+              <span class="text-2xl font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">${isIncome ? '+' : '-'}${formatCurrency(item.amount)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl"><span class="text-slate-400 block">אמצעי תשלום</span><strong>${escapeHTML(item.method)}</strong></div>
+            <div class="bg-slate-50 p-3 rounded-xl"><span class="text-slate-400 block">קטגוריה</span><strong>${escapeHTML(item.category)}</strong></div>
+            <div class="bg-slate-50 p-3 rounded-xl"><span class="text-slate-400 block">אסמכתא</span><strong>${escapeHTML(item.reference)}</strong></div>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl text-xs">
+            <span class="text-slate-400 font-bold block mb-1">הערות ופירוט:</span>
+            <p class="text-slate-800 text-sm">${escapeHTML(item.notes || 'אין הערות נוספות')}</p>
+          </div>
+
+          ${relatedHTML}
+
+          <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+            <div>
+              ${item.sourceType === 'manual' ? `<button type="button" onclick="closeModal('modal-tx-detail'); deleteTransaction('${item.rawTx.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">מחק תנועה ידנית</button>` : `<span class="text-xs text-slate-400">מסונכרן אוטומטית מכרטיס לקוח</span>`}
+            </div>
+            <button type="button" onclick="closeModal('modal-tx-detail')" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">סגור</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-tx-detail').classList.remove('hidden');
+    }
+
+    // ================= MODALS & CRUD ACTIONS =================
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add('hidden');
+    }
+
+    // Statuses Modal
+    function openStatusesModal() {
+      renderStatusesListInModal();
+      document.getElementById('modal-statuses').classList.remove('hidden');
+    }
+
+    function renderStatusesListInModal() {
+      const container = document.getElementById('statuses-list-container');
+      container.innerHTML = state.data.statuses.map(st => {
+        const cls = getStatusBadgeClasses(st.label);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-bold border ${cls.bg}">
+              <span class="w-2 h-2 rounded-full ${cls.dot}"></span>
+              ${escapeHTML(st.label)}
+            </span>
+            <button type="button" onclick="deleteCustomStatus('${st.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg cursor-pointer" title="מחק סטטוס">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addNewStatus(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-status-label');
+      const color = document.getElementById('new-status-color').value;
+      const label = input.value.trim();
+      if (!label) return;
+      if (state.data.statuses.some(s => s.label === label)) {
+        showToast('סטטוס זה כבר קיים ברשימה', 'error');
+        return;
+      }
+      state.data.statuses.push({ id: 'st_' + Date.now(), label, color });
+      input.value = '';
+      saveData();
+      renderStatusesListInModal();
+      renderAll();
+      showToast(`הסטטוס "${label}" נוסף`);
+    }
+
+    function deleteCustomStatus(statusId) {
+      if (state.data.statuses.length <= 1) {
+        showToast('חייב להישאר לפחות סטטוס אחד', 'error');
+        return;
+      }
+      state.data.statuses = state.data.statuses.filter(s => s.id !== statusId);
+      saveData();
+      renderStatusesListInModal();
+      renderAll();
+      showToast('הסטטוס הוסר');
+    }
+
+    // Customer CRUD
+    function openCustomerModal(customerId = null) {
+      const form = document.getElementById('form-customer');
+      form.reset();
+      document.getElementById('cust-id').value = '';
+      document.getElementById('cust-status').innerHTML = state.data.statuses.map(st =>
+        `<option value="${escapeHTML(st.label)}">${escapeHTML(st.label)}</option>`
+      ).join('');
+
+      if (customerId) {
+        const cust = state.data.customers.find(c => c.id === customerId);
+        if (cust) {
+          document.getElementById('modal-customer-title').textContent = 'עריכת פרטי לקוח';
+          document.getElementById('cust-id').value = cust.id;
+          document.getElementById('cust-name').value = cust.name;
+          document.getElementById('cust-phone').value = cust.phone;
+          document.getElementById('cust-email').value = cust.email || '';
+          document.getElementById('cust-city').value = cust.city || '';
+          document.getElementById('cust-status').value = cust.status || state.data.statuses[0]?.label;
+          document.getElementById('cust-notes').value = cust.notes || '';
+        }
+      } else {
+        document.getElementById('modal-customer-title').textContent = 'הוספת לקוח חדש';
+      }
+      document.getElementById('modal-customer').classList.remove('hidden');
+    }
+
+    function saveCustomer(e) {
+      e.preventDefault();
+      const id = document.getElementById('cust-id').value;
+      const payload = {
+        name: document.getElementById('cust-name').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(),
+        email: document.getElementById('cust-email').value.trim(),
+        city: document.getElementById('cust-city').value.trim(),
+        status: document.getElementById('cust-status').value,
+        notes: document.getElementById('cust-notes').value.trim()
+      };
+
+      if (id) {
+        const idx = state.data.customers.findIndex(c => c.id === id);
+        if (idx !== -1) state.data.customers[idx] = { ...state.data.customers[idx], ...payload };
+        showToast('פרטי הלקוח עודכנו');
+      } else {
+        const newId = 'c_' + Date.now();
+        state.data.customers.unshift({ id: newId, ...payload });
+        state.selectedCustomerId = newId;
+        showToast('הלקוח נוסף וכרטיס הלקוח נפתח');
+      }
+      saveData();
+      closeModal('modal-customer');
+      renderAll();
+    }
+
+    function confirmDeleteCustomer(customerId) {
+      const cust = state.data.customers.find(c => c.id === customerId);
+      if (!cust) return;
+      document.getElementById('confirm-title').textContent = 'מחיקת לקוח';
+      document.getElementById('confirm-message').textContent = `האם למחוק את הלקוח "${cust.name}" ואת כל העבודות שלו?`;
+      document.getElementById('confirm-btn').onclick = () => {
+        state.data.customers = state.data.customers.filter(c => c.id !== customerId);
+        state.data.orders = state.data.orders.filter(o => o.customerId !== customerId);
+        state.selectedCustomerId = null;
+        saveData();
+        closeModal('modal-confirm');
+        renderAll();
+        showToast('הלקוח נמחק');
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // Order / Product CRUD
+    function openOrderModal(customerId, orderId = null) {
+      const form = document.getElementById('form-order');
+      form.reset();
+      document.getElementById('order-id').value = '';
+      document.getElementById('order-customer-id').value = customerId;
+
+      document.getElementById('order-supplier').innerHTML = state.data.suppliers.map(s =>
+        `<option value="${s.id}">${escapeHTML(s.name)} (${escapeHTML(s.category)})</option>`
+      ).join('');
+
+      if (orderId) {
+        const order = state.data.orders.find(o => o.id === orderId);
+        if (order) {
+          document.getElementById('modal-order-title').textContent = 'עריכת מוצר / עבודה בכרטיס לקוח';
+          document.getElementById('order-id').value = order.id;
+          document.getElementById('order-product').value = order.productName;
+          document.getElementById('order-supplier').value = order.supplierId;
+          document.getElementById('order-delivery-status').value = order.deliveryStatus || 'בתהליך';
+          document.getElementById('order-price').value = order.price;
+          document.getElementById('order-cost').value = order.cost;
+          document.getElementById('order-date').value = order.date;
+          document.getElementById('order-payment-status').value = order.paymentStatus || 'לא שולם';
+          document.getElementById('order-payment-method').value = order.paymentMethod || 'טרם נקבע';
+          document.getElementById('order-paid-amount').value = (order.paidAmount !== undefined && order.paidAmount !== null) ? order.paidAmount : '';
+          document.getElementById('order-notes').value = order.notes || '';
+        }
+      } else {
+        document.getElementById('modal-order-title').textContent = 'הוספת מוצר / עבודה ללקוח';
+        document.getElementById('order-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('order-delivery-status').value = 'בתהליך';
+        document.getElementById('order-payment-status').value = 'לא שולם';
+        document.getElementById('order-payment-method').value = 'טרם נקבע';
+        document.getElementById('order-paid-amount').value = '';
+      }
+      updateOrderPaymentPreview();
+      document.getElementById('modal-order').classList.remove('hidden');
+    }
+
+    function handlePaymentStatusModalChange() {
+      const payStatus = document.getElementById('order-payment-status').value;
+      const price = Number(document.getElementById('order-price').value || 0);
+      const paidInput = document.getElementById('order-paid-amount');
+      if (payStatus === 'שולם במלואו' && paidInput.value === '' && price > 0) {
+        paidInput.value = price;
+      } else if (payStatus === 'לא שולם') {
+        paidInput.value = '';
+      }
+      updateOrderPaymentPreview();
+    }
+
+    function updateOrderPaymentPreview() {
+      const price = Number(document.getElementById('order-price').value || 0);
+      const paidRaw = document.getElementById('order-paid-amount').value;
+      const paid = paidRaw === '' ? 0 : Number(paidRaw || 0);
+      const remaining = Math.max(0, price - paid);
+      document.getElementById('order-remaining-preview').textContent = `יתרה לתשלום: ${formatCurrency(remaining)}`;
+    }
+
+    function saveOrder(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('order-id').value;
+      const customerId = document.getElementById('order-customer-id').value;
+      const paidRaw = document.getElementById('order-paid-amount').value;
+
+      const payload = {
+        customerId,
+        productName: document.getElementById('order-product').value.trim(),
+        supplierId: document.getElementById('order-supplier').value,
+        deliveryStatus: document.getElementById('order-delivery-status').value,
+        price: Number(document.getElementById('order-price').value),
+        cost: Number(document.getElementById('order-cost').value),
+        paymentStatus: document.getElementById('order-payment-status').value,
+        paymentMethod: document.getElementById('order-payment-method').value,
+        paidAmount: paidRaw === '' ? '' : Number(paidRaw),
+        date: document.getElementById('order-date').value,
+        notes: document.getElementById('order-notes').value.trim()
+      };
+
+      if (orderId) {
+        const idx = state.data.orders.findIndex(o => o.id === orderId);
+        if (idx !== -1) state.data.orders[idx] = { ...state.data.orders[idx], ...payload };
+        showToast('פרטי המוצר והתשלום עודכנו');
+      } else {
+        state.data.orders.unshift({ id: 'o_' + Date.now(), ...payload });
+        showToast('המוצר נוסף לכרטיס הלקוח');
+      }
+
+      saveData();
+      closeModal('modal-order');
+      renderAll();
+    }
+
+    function confirmDeleteOrder(orderId) {
+      const order = state.data.orders.find(o => o.id === orderId);
+      if (!order) return;
+      document.getElementById('confirm-title').textContent = 'מחיקת מוצר';
+      document.getElementById('confirm-message').textContent = `האם להסיר את "${order.productName}" מכרטיס הלקוח?`;
+      document.getElementById('confirm-btn').onclick = () => {
+        state.data.orders = state.data.orders.filter(o => o.id !== orderId);
+        saveData();
+        closeModal('modal-confirm');
+        renderAll();
+        showToast('המוצר הוסר');
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // Supplier CRUD
+    function openSupplierModal(supplierId = null) {
+      const form = document.getElementById('form-supplier');
+      form.reset();
+      document.getElementById('sup-id').value = '';
+      if (supplierId) {
+        const sup = state.data.suppliers.find(s => s.id === supplierId);
+        if (sup) {
+          document.getElementById('modal-supplier-title').textContent = 'עריכת פרטי ספק';
+          document.getElementById('sup-id').value = sup.id;
+          document.getElementById('sup-name').value = sup.name;
+          document.getElementById('sup-contact').value = sup.contact || '';
+          document.getElementById('sup-phone').value = sup.phone;
+          document.getElementById('sup-category').value = sup.category;
+          document.getElementById('sup-terms').value = sup.terms || '';
+        }
+      } else {
+        document.getElementById('modal-supplier-title').textContent = 'הוספת ספק חדש';
+      }
+      document.getElementById('modal-supplier').classList.remove('hidden');
+    }
+
+    function saveSupplier(e) {
+      e.preventDefault();
+      const id = document.getElementById('sup-id').value;
+      const payload = {
+        name: document.getElementById('sup-name').value.trim(),
+        contact: document.getElementById('sup-contact').value.trim(),
+        phone: document.getElementById('sup-phone').value.trim(),
+        category: document.getElementById('sup-category').value.trim(),
+        terms: document.getElementById('sup-terms').value.trim()
+      };
+      if (id) {
+        const idx = state.data.suppliers.findIndex(s => s.id === id);
+        if (idx !== -1) state.data.suppliers[idx] = { ...state.data.suppliers[idx], ...payload };
+        showToast('פרטי הספק עודכנו');
+      } else {
+        state.data.suppliers.push({ id: 's_' + Date.now(), ...payload });
+        showToast('הספק נוסף בהצלחה');
+      }
+      saveData();
+      closeModal('modal-supplier');
+      renderAll();
+    }
+
+    function confirmDeleteSupplier(supplierId) {
+      const sup = state.data.suppliers.find(s => s.id === supplierId);
+      if (!sup) return;
+      const linked = state.data.orders.filter(o => o.supplierId === supplierId).length;
+      if (linked > 0) {
+        showToast(`לא ניתן למחוק ספק המשויך ל-${linked} עבודות`, 'error');
+        return;
+      }
+      document.getElementById('confirm-title').textContent = 'מחיקת ספק';
+      document.getElementById('confirm-message').textContent = `האם למחוק את הספק "${sup.name}"?`;
+      document.getElementById('confirm-btn').onclick = () => {
+        state.data.suppliers = state.data.suppliers.filter(s => s.id !== supplierId);
+        saveData();
+        closeModal('modal-confirm');
+        renderAll();
+        showToast('הספק נמחק');
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // Manual Transactions CRUD
+    function openTransactionModal() {
+      const form = document.getElementById('form-transaction');
+      form.reset();
+      document.getElementById('tx-edit-id').value = '';
+      document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      toggleTxRelatedFields();
+      document.getElementById('modal-transaction').classList.remove('hidden');
+    }
+
+    function toggleTxRelatedFields() {
+      const type = document.querySelector('input[name="tx-type"]:checked').value;
+      const select = document.getElementById('tx-related');
+      const label = document.getElementById('tx-related-label');
+      let options = `<option value="">-- בחר מהרשימה או הזן משמאל --</option>`;
+      if (type === 'הכנסה') {
+        label.textContent = 'ממי התקבל התשלום (לקוח)';
+        options += state.data.customers.map(c => `<option value="cust:${c.id}">${escapeHTML(c.name)}</option>`).join('');
+      } else {
+        label.textContent = 'למי שולם הכסף (ספק)';
+        options += state.data.suppliers.map(s => `<option value="sup:${s.id}">${escapeHTML(s.name)}</option>`).join('');
+      }
+      select.innerHTML = options;
+    }
+
+    function handleTxRelatedSelectChange() {
+      if (document.getElementById('tx-related').value) {
+        document.getElementById('tx-custom-entity').value = '';
+      }
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const type = document.querySelector('input[name="tx-type"]:checked').value;
+      const relatedRaw = document.getElementById('tx-related').value;
+      const customEntity = document.getElementById('tx-custom-entity').value.trim();
+
+      let relatedType = 'external';
+      let relatedId = '';
+      let relatedName = customEntity;
+
+      if (relatedRaw.startsWith('cust:')) {
+        relatedType = 'customer';
+        relatedId = relatedRaw.replace('cust:', '');
+        relatedName = state.data.customers.find(x => x.id === relatedId)?.name || customEntity;
+      } else if (relatedRaw.startsWith('sup:')) {
+        relatedType = 'supplier';
+        relatedId = relatedRaw.replace('sup:', '');
+        relatedName = state.data.suppliers.find(x => x.id === relatedId)?.name || customEntity;
+      }
+
+      if (!relatedName) {
+        relatedName = type === 'הכנסה' ? 'הכנסה כללית' : 'הוצאה תפעולית';
+      }
+
+      const service = document.getElementById('tx-service').value.trim();
+      state.data.transactions.unshift({
+        id: 't_' + Date.now(),
+        type,
+        service,
+        description: document.getElementById('tx-desc').value.trim() || service,
+        amount: Number(document.getElementById('tx-amount').value),
+        method: document.getElementById('tx-method').value,
+        reference: document.getElementById('tx-reference').value.trim(),
+        date: document.getElementById('tx-date').value,
+        category: document.getElementById('tx-category').value.trim() || (type === 'הכנסה' ? 'הפקת ספרים' : 'תפעול'),
+        relatedType,
+        relatedId,
+        relatedName
+      });
+
+      saveData();
+      closeModal('modal-transaction');
+      renderAll();
+      showToast(`תנועת ${type} נוספה בהצלחה`);
+    }
+
+    function deleteTransaction(txId) {
+      state.data.transactions = state.data.transactions.filter(t => t.id !== txId);
+      saveData();
+      renderAll();
+      showToast('התנועה נמחקה');
+    }
+
+    // Export / Import / Reset
+    function exportJSON() {
+      const dataStr = JSON.stringify(state.data, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ktavim-crm-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('קובץ גיבוי JSON ירד למחשב');
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.customers && parsed.orders && parsed.suppliers) {
+            state.data = parsed;
+            if (!state.data.statuses) state.data.statuses = JSON.parse(JSON.stringify(defaultStatuses));
+            state.selectedCustomerId = null;
+            saveData();
+            renderAll();
+            showToast('הנתונים שוחזרו בהצלחה!');
+          } else {
+            showToast('מבנה הקובץ אינו תקין', 'error');
+          }
+        } catch (err) {
+          showToast('שגיאה בקריאת הקובץ', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openResetModal() {
+      document.getElementById('confirm-title').textContent = 'איפוס נתוני דוגמה';
+      document.getElementById('confirm-message').textContent = 'פעולה זו תחזיר את נתוני הדוגמה המקוריים של כתבים - הפקת ספרים. להמשיך?';
+      document.getElementById('confirm-btn').onclick = () => {
+        state.data = JSON.parse(JSON.stringify(defaultData));
+        state.selectedCustomerId = null;
+        saveData();
+        closeModal('modal-confirm');
+        renderAll();
+        showToast('הנתונים אופסו לנתוני הדגמה');
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
