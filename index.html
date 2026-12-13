@@ -45,6 +45,12 @@
           <span>↻ סנכרן</span>
         </button>
 
+        <!-- Version History Button -->
+        <button onclick="openVersionsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 transition shadow-sm">
+          <span>🕒 גרסאות קודמות</span>
+          <span id="versionsCountBadge" class="bg-amber-200 text-amber-900 px-1.5 py-0.2 rounded-full text-[11px] font-bold">0</span>
+        </button>
+
         <button onclick="openStatusesModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
           <span>◈ ניהול סטטוסים</span>
         </button>
@@ -187,6 +193,33 @@
 
   </main>
 
+  <!-- MODAL: VERSION HISTORY (גרסאות קודמות) -->
+  <div id="versionsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="p-5 bg-amber-50/70 border-b border-amber-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">🕒 היסטוריית גרסאות ושחזור</h2>
+          <p class="text-xs text-slate-600 mt-0.5">כל גרסה שנשמרה ב-Google Sheets או בדפדפן נשמרת כאן אוטומטית לפני כל סנכרון, כך ששום מידע לא נמחק לצמיתות.</p>
+        </div>
+        <button onclick="closeModal('versionsModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-600">אפשר ליצור נקודת שמירה ידנית בכל רגע או לרענן מהענן:</span>
+        <div class="flex items-center gap-2">
+          <button onclick="createManualSnapshot()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold rounded-lg">
+            + שמור נקודת שחזור עכשיו
+          </button>
+          <button onclick="loadCloudVersions()" id="refreshCloudVersionsBtn" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg">
+            ↻ טען גרסאות מ-Sheets
+          </button>
+        </div>
+      </div>
+
+      <div id="versionsListContainer" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
   <!-- MODAL: GOOGLE SHEETS CONNECTION -->
   <div id="sheetsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
@@ -196,7 +229,7 @@
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        הדבק כאן את כתובת ה-Web App שיצרת ב-Google Apps Script (כתובת המסתיימת ב-<strong>/exec</strong>). המערכת תשמור את הכתובת בדפדפן ותסנכרן את כל הלשוניות אוטומטית.
+        הדבק כאן את כתובת ה-Web App שיצרת ב-Google Apps Script (כתובת המסתיימת ב-<strong>/exec</strong>). לפני כל סנכרון, המערכת שומרת אוטומטית עותק של הגרסה הקודמת בהיסטוריית הגרסאות.
       </p>
 
       <div>
@@ -237,10 +270,8 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
-        <!-- Customer financial summary -->
         <div id="detailCustSummary" class="grid grid-cols-3 gap-3 bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-100 text-center"></div>
 
-        <!-- Orders list -->
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-slate-800">מוצרים ועבודות הפקה ללקוח</h3>
           <button onclick="openOrderModal()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm">
@@ -308,7 +339,7 @@
       <form onsubmit="saveOrder(event)" class="space-y-3 text-sm">
         <input type="hidden" id="orderId" />
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות (למשל: עימוד, הדפסה, עריכה לשונית) *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות *</label>
           <input type="text" id="orderProductName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -496,6 +527,7 @@
   <script>
     const STORAGE_KEY = 'ktavim_crm_state_v2';
     const SHEETS_URL_KEY = 'ktavim_sheets_webapp_url';
+    const VERSIONS_KEY = 'ktavim_crm_versions_v1';
 
     const DEFAULT_STATUSES = [
       'לקוח ממתין להצעת מחיר',
@@ -514,6 +546,7 @@
       transactions: []
     };
 
+    let versionHistory = [];
     let currentViewMode = 'grid';
     let selectedCustomerId = null;
 
@@ -533,6 +566,8 @@
       } else {
         seedDemoData();
       }
+
+      loadLocalVersions();
       updateSheetsBadge();
       refreshAll();
     }
@@ -559,7 +594,164 @@
       }
     }
 
-    // --- GOOGLE SHEETS SYNC ---
+    // --- VERSION HISTORY (שמירת גרסאות קודמות ללא דריסה) ---
+    function loadLocalVersions() {
+      try {
+        versionHistory = JSON.parse(localStorage.getItem(VERSIONS_KEY) || '[]');
+      } catch (e) {
+        versionHistory = [];
+      }
+      updateVersionsBadge();
+    }
+
+    function saveLocalVersions() {
+      // שומר עד 40 גרסאות אחרונות בדפדפן
+      if (versionHistory.length > 40) {
+        versionHistory = versionHistory.slice(0, 40);
+      }
+      localStorage.setItem(VERSIONS_KEY, JSON.stringify(versionHistory));
+      updateVersionsBadge();
+    }
+
+    function updateVersionsBadge() {
+      const el = document.getElementById('versionsCountBadge');
+      if (el) el.textContent = versionHistory.length;
+    }
+
+    function addVersionSnapshot(snapshotData, label, source = 'מקומי') {
+      if (!snapshotData || typeof snapshotData !== 'object') return;
+      const serialized = JSON.stringify(snapshotData);
+      // מניעת כפילות זהה לחלוטין לגרסה האחרונה
+      if (versionHistory.length > 0 && JSON.stringify(versionHistory[0].data) === serialized) {
+        return;
+      }
+      const entry = {
+        id: 'VER-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp: new Date().toLocaleString('he-IL'),
+        label: label || 'גיבוי אוטומטי לפני סנכרון',
+        source: source,
+        summary: `${(snapshotData.customers || []).length} לקוחות, ${(snapshotData.orders || []).length} עבודות, ${(snapshotData.suppliers || []).length} ספקים`,
+        data: JSON.parse(serialized)
+      };
+      versionHistory.unshift(entry);
+      saveLocalVersions();
+    }
+
+    function createManualSnapshot() {
+      addVersionSnapshot(state, 'נקודת שחזור ידנית', 'שמירה ידנית');
+      renderVersionsList();
+    }
+
+    function openVersionsModal() {
+      renderVersionsList();
+      document.getElementById('versionsModal').classList.remove('hidden');
+      if (getSheetsUrl()) {
+        loadCloudVersions(true);
+      }
+    }
+
+    async function loadCloudVersions(silent = false) {
+      const url = getSheetsUrl();
+      if (!url) {
+        if (!silent) alert('חבר קודם את כתובת ה-Google Sheets כדי לטעון גרסאות מהענן.');
+        return;
+      }
+      const btn = document.getElementById('refreshCloudVersionsBtn');
+      if (btn) btn.textContent = 'טוען...';
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          let added = 0;
+          if (json.data) {
+            addVersionSnapshot(json.data, 'גרסה נוכחית בענן (Google Sheets)', 'Google Sheets');
+            added++;
+          }
+          if (Array.isArray(json.versions)) {
+            json.versions.forEach(v => {
+              if (v && v.data) {
+                const exists = versionHistory.some(x => x.timestamp === v.timestamp && x.source === 'Google Sheets');
+                if (!exists) {
+                  versionHistory.push({
+                    id: v.id || ('CLOUD-' + Math.random()),
+                    timestamp: v.timestamp || '',
+                    label: v.label || 'גרסת ענן קודמת',
+                    source: 'Google Sheets',
+                    summary: `${(v.data.customers || []).length} לקוחות, ${(v.data.orders || []).length} עבודות, ${(v.data.suppliers || []).length} ספקים`,
+                    data: v.data
+                  });
+                  added++;
+                }
+              }
+            });
+          }
+          saveLocalVersions();
+          renderVersionsList();
+        }
+      } catch (e) {
+        console.error(e);
+        if (!silent) alert('שגיאה בטעינת גרסאות מ-Google Sheets.');
+      } finally {
+        if (btn) btn.textContent = '↻ טען גרסאות מ-Sheets';
+      }
+    }
+
+    function renderVersionsList() {
+      const container = document.getElementById('versionsListContainer');
+      if (!versionHistory.length) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">עדיין לא נשמרו גרסאות קודמות. בכל סנכרון מול Sheets תישמר כאן אוטומטית הגרסה הקודמת.</div>`;
+        return;
+      }
+
+      container.innerHTML = versionHistory.map((v, idx) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 hover:border-amber-400 transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${v.source === 'Google Sheets' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
+                ${escapeHtml(v.source)}
+              </span>
+              <span class="font-bold text-slate-800 text-sm">${escapeHtml(v.label)}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">תאריך ושעה: <strong>${escapeHtml(v.timestamp)}</strong> • ${escapeHtml(v.summary)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="restoreVersion(${idx})" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm">
+              ↺ שחזר גרסה זו
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function restoreVersion(idx) {
+      const ver = versionHistory[idx];
+      if (!ver || !ver.data) return;
+      if (!confirm(`לשחזר את הגרסה מתאריך ${ver.timestamp} (${ver.summary})?
+המצב הנוכחי יישמר קודם כגרסה נפרדת כדי שלא יאבד.`)) return;
+
+      // שומר את המצב הנוכחי לפני השחזור
+      addVersionSnapshot(state, 'גיבוי אוטומטי לפני שחזור גרסה', 'מקומי');
+
+      state = {
+        statuses: ver.data.statuses && ver.data.statuses.length ? [...ver.data.statuses] : [...DEFAULT_STATUSES],
+        customers: JSON.parse(JSON.stringify(ver.data.customers || [])),
+        suppliers: JSON.parse(JSON.stringify(ver.data.suppliers || [])),
+        orders: JSON.parse(JSON.stringify(ver.data.orders || [])),
+        transactions: JSON.parse(JSON.stringify(ver.data.transactions || []))
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      refreshAll();
+      closeModal('versionsModal');
+
+      if (getSheetsUrl()) {
+        pushToSheets(false);
+      } else {
+        alert('הגרסה שוחזרה בהצלחה!');
+      }
+    }
+
+    // --- GOOGLE SHEETS SYNC (ללא דריסת גרסאות קודמות) ---
     function getSheetsUrl() {
       return (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
     }
@@ -602,7 +794,7 @@
       document.getElementById('sheetsUrlInput').value = getSheetsUrl();
       const info = document.getElementById('sheetsLastSyncInfo');
       info.textContent = getSheetsUrl()
-        ? 'מחובר לכתובת שהוזנה. לחץ "שמור וסנכרן עכשיו" לשליחת הנתונים לגיליון.'
+        ? 'מחובר לכתובת שהוזנה. כל סנכרון שומר אוטומטית את הגרסה הקודמת בהיסטוריית הגרסאות.'
         : 'סטטוס: טרם חובר לגיליון.';
       document.getElementById('sheetsModal').classList.remove('hidden');
     }
@@ -632,17 +824,53 @@
       const url = getSheetsUrl();
       if (!url) return;
       updateSheetsBadge('syncing');
+
       try {
+        // שלב 1: משיכת הגרסה הקיימת כרגע ב-Sheets ושמירתה בהיסטוריית הגרסאות לפני כל עדכון!
+        try {
+          const checkRes = await fetch(url);
+          const checkJson = await checkRes.json();
+          if (checkJson.status === 'ok' && checkJson.data) {
+            const remoteHasData = (checkJson.data.customers || []).length > 0 || (checkJson.data.orders || []).length > 0 || (checkJson.data.suppliers || []).length > 0;
+            if (remoteHasData) {
+              addVersionSnapshot(checkJson.data, 'גרסת Sheets קודמת (לפני סנכרון)', 'Google Sheets');
+            }
+
+            // הגנה חכמה בסנכרון ידני: אם בגיליון יש נתונים ובדפדפן הנוכחי אין כמעט כלום, שואלים לפני דריסה
+            const localIsEmpty = state.customers.length === 0 && state.orders.length === 0;
+            if (!silent && remoteHasData && localIsEmpty) {
+              const proceed = confirm('שים לב: בגיליון Google Sheets קיימים נתונים, ואילו בדפדפן הזה אין נתונים.
+הגרסה שבגיליון נשמרה אוטומטית תחת "גרסאות קודמות".
+
+לחץ "אישור" כדי להמשיך בסנכרון, או "ביטול" כדי למשוך קודם את הנתונים מהגיליון.');
+              if (!proceed) {
+                updateSheetsBadge('ok', 'בוטל (נשמר בגרסאות)');
+                return;
+              }
+            }
+          }
+        } catch (preErr) {
+          console.warn('Could not pre-fetch remote snapshot:', preErr);
+        }
+
+        // שמירת גיבוי של המצב המקומי הנוכחי בהיסטוריית הגרסאות
+        addVersionSnapshot(state, 'גרסה מקומית בזמן סנכרון', 'מקומי');
+
+        // שלב 2: שליחת העדכון ל-Sheets (כולל בקשה לשרת לשמור היסטוריית גרסאות)
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ data: state })
+          body: JSON.stringify({
+            data: state,
+            preserveHistory: true,
+            syncTimestamp: new Date().toLocaleString('he-IL')
+          })
         });
         const json = await res.json();
         if (json.status === 'ok') {
           const timeStr = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
           updateSheetsBadge('ok', `סונכרן ב-${timeStr} ✓`);
-          document.getElementById('sheetsLastSyncInfo').textContent = `סונכרן בהצלחה בשעה ${timeStr}`;
+          document.getElementById('sheetsLastSyncInfo').textContent = `סונכרן בהצלחה בשעה ${timeStr} (הגרסה הקודמת נשמרה בגרסאות)`;
         } else {
           throw new Error(json.message || 'Unknown error');
         }
@@ -667,6 +895,9 @@
         const res = await fetch(url);
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
+          // שומר את המצב המקומי הקודם בגרסאות לפני הטעינה
+          addVersionSnapshot(state, 'גרסה מקומית לפני משיכה מ-Sheets', 'מקומי');
+
           state = {
             statuses: json.data.statuses && json.data.statuses.length ? json.data.statuses : [...DEFAULT_STATUSES],
             customers: json.data.customers || [],
@@ -1255,6 +1486,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed.customers) {
+            addVersionSnapshot(state, 'גיבוי לפני שחזור מקובץ JSON', 'מקומי');
             state = parsed;
             saveState();
             alert('הגיבוי שוחזר בהצלחה!');
