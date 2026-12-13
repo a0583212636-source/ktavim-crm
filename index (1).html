@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>כתבים - הפקת ספרים | כרטסת לקוחות</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    /* design */
+    :root{--ink:#262261;--gold:#ac4e1e;--paper:#f4f5f8}
+    body{background:var(--paper)}
+    h1,h2,h3,[id^=kpi]:not([id$=Sub]){font-family:'Frank Ruhl Libre',serif}
+    header{background:#fff!important;border-bottom:3px solid var(--gold)!important}
+    main>section:first-child>div{border-top:3px solid var(--gold);border-radius:10px}
+    .bg-indigo-600{background-color:var(--ink)!important}
+    .bg-indigo-600:hover{background-color:#38338a!important}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(--gold)}
+    #customersContainer.grid>div,#suppliersContainer>div{border-right:4px solid var(--ink)}
+    .modal-backdrop>div{max-height:92vh;overflow-y:auto}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="gate" style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">
+    <form onsubmit="login(event)" class="w-full max-w-xs space-y-3 text-center">
+      <img src="data:image/webp;base64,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" alt="כתבים" class="w-full">
+      <input type="url" id="gateUrl" dir="ltr" placeholder="כתובת הסקריפט (/exec)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+      <input type="password" id="gateCode" required placeholder="קוד כניסה" autocomplete="current-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-center">
+      <button class="w-full bg-indigo-600 text-white font-bold rounded-lg py-2">כניסה</button>
+      <p id="gateMsg" class="text-sm text-rose-600"></p>
+    </form>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <img src="data:image/webp;base64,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" alt="כתבים - הפקת ספרים" style="height:92px;width:auto">
+
+      <!-- Actions & Sheets Sync -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Sheets Connection Button & Status -->
+        <button onclick="openSheetsModal()" id="sheetsStatusBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200">
+          <span id="sheetsStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span id="sheetsStatusText">חיבור ל-Sheets</span>
+        </button>
+
+        <button onclick="syncNow()" id="manualSyncBtn" title="סנכרן עכשיו מול Google Sheets" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+          <span>↻ סנכרן</span>
+        </button>
+
+        <button onclick="openStatusesModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+          <span>◈ ניהול סטטוסים</span>
+        </button>
+
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300">יציאה</button>
+
+        <button onclick="openVersions()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">⟲ היסטוריית גרסאות</button>
+
+        <button onclick="exportJSON()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+          <span>↓ ייצוא גיבוי</span>
+        </button>
+
+        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          <span>↑ שחזור</span>
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">סך הכנסות בפועל</p>
+          <p id="kpiIncome" class="text-2xl font-extrabold text-emerald-600 mt-1">₪0</p>
+          <p id="kpiIncomeSub" class="text-[11px] text-slate-400 mt-0.5">מתוך ₪0 סך עסקאות</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">↑</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">סך הוצאות (ספקים ותפעול)</p>
+          <p id="kpiExpense" class="text-2xl font-extrabold text-rose-600 mt-1">₪0</p>
+          <p id="kpiProfitSub" class="text-[11px] text-slate-400 mt-0.5">רווח תזרימי: ₪0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-lg">↓</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">יתרה לגבייה מלקוחות</p>
+          <p id="kpiPending" class="text-2xl font-extrabold text-amber-600 mt-1">₪0</p>
+          <p id="kpiPendingSub" class="text-[11px] text-slate-400 mt-0.5">שולם בהזמנות: ₪0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg">◷</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">עבודות פעילות בהפקה</p>
+          <p id="kpiActiveOrders" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+          <p id="kpiTotalOrdersSub" class="text-[11px] text-slate-400 mt-0.5">מתוך 0 מוצרים רשומים</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">📖</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
+      <button onclick="switchTab('customers')" id="tab-customers" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+        כרטסת לקוחות <span id="badge-customers" class="mr-1.5 text-xs bg-white/20 px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchTab('suppliers')" id="tab-suppliers" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        ספקים <span id="badge-suppliers" class="mr-1.5 text-xs bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchTab('transactions')" id="tab-transactions" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        הוצאות והכנסות <span id="badge-transactions" class="mr-1.5 text-xs bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: CUSTOMERS -->
+    <section id="view-customers" class="space-y-4">
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <input type="text" id="customerSearch" oninput="renderCustomers()" placeholder="חיפוש לפי שם, טלפון, עיר או סטטוס..." class="flex-1 min-w-[200px] px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="customerStatusFilter" onchange="renderCustomers()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">כל הסטטוסים</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="bg-slate-100 p-1 rounded-lg flex items-center text-xs font-medium">
+            <button onclick="setCustomerView('grid')" id="btnViewGrid" class="px-2.5 py-1.5 rounded-md bg-white text-indigo-700 shadow-sm font-bold">תצוגת כרטיסיות</button>
+            <button onclick="setCustomerView('table')" id="btnViewTable" class="px-2.5 py-1.5 rounded-md text-slate-600">תצוגת שורות</button>
+          </div>
+          <button onclick="openCustomerModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow-sm transition">
+            + לקוח חדש
+          </button>
+        </div>
+      </div>
+
+      <div id="customersContainer"></div>
+    </section>
+
+    <!-- TAB 2: SUPPLIERS -->
+    <section id="view-suppliers" class="hidden space-y-4">
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <input type="text" id="supplierSearch" oninput="renderSuppliers()" placeholder="חיפוש ספק לפי שם, תחום התמחות או איש קשר..." class="flex-1 min-w-[220px] px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button onclick="openSupplierModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow-sm transition">
+          + ספק חדש
+        </button>
+      </div>
+      <div id="suppliersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: TRANSACTIONS -->
+    <section id="view-transactions" class="hidden space-y-4">
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="txTypeFilter" onchange="renderTransactions()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+            <option value="ALL">כל התנועות (הכנסות והוצאות)</option>
+            <option value="income">הכנסות בלבד</option>
+            <option value="expense">הוצאות בלבד</option>
+          </select>
+          <input type="text" id="txSearch" oninput="renderTransactions()" placeholder="חיפוש לפי לקוח, ספק, קטגוריה או הערה..." class="px-3.5 py-2 text-sm border border-slate-300 rounded-lg min-w-[220px]" />
+        </div>
+        <button onclick="openTransactionModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow-sm transition">
+          + תנועה ידנית (הכנסה / הוצאה)
+        </button>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-right">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+            <tr>
+              <th class="py-3 px-4">תאריך</th>
+              <th class="py-3 px-4">סוג</th>
+              <th class="py-3 px-4">קטגוריה / מוצר</th>
+              <th class="py-3 px-4">גורם (לקוח / ספק)</th>
+              <th class="py-3 px-4">אמצעי תשלום</th>
+              <th class="py-3 px-4">מקור</th>
+              <th class="py-3 px-4">סכום</th>
+              <th class="py-3 px-4">פעולות</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: GOOGLE SHEETS CONNECTION -->
+  <div id="sheetsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">חיבור וסנכרון מול Google Sheets</h2>
+        <button onclick="closeModal('sheetsModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        הדבק כאן את כתובת ה-Web App שיצרת ב-Google Apps Script (כתובת המסתיימת ב-<strong>/exec</strong>). המערכת תשמור את הכתובת בדפדפן ותסנכרן את כל הלשוניות אוטומטית.
+      </p>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">כתובת Web App URL (מסתיימת ב-exec/)</label>
+        <input type="url" id="sheetsUrlInput" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono" />
+      </div>
+
+      <div id="sheetsLastSyncInfo" class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+        סטטוס: טרם חובר לגיליון.
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button onclick="pullFromSheets()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition">
+          ↓ משוך נתונים מה-Sheets
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('sheetsModal')" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+          <button onclick="saveSheetsConnection()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm">
+            שמור וסנכרן עכשיו
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMER DETAILS & ORDERS -->
+  <div id="customerDetailModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 id="detailCustName" class="text-xl font-extrabold text-slate-900">שם לקוח</h2>
+          <p id="detailCustMeta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="editCurrentCustomer()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-50">ערוך פרטי לקוח</button>
+          <button onclick="deleteCustomer()" class="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">מחק לקוח</button>
+          <button onclick="closeModal('customerDetailModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <p id="detailCustExtra" class="text-sm text-slate-600 whitespace-pre-wrap"></p>
+        <div id="detailCustSummary" class="grid grid-cols-3 gap-3 bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-100 text-center"></div>
+
+        <!-- Orders list -->
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800">מוצרים ועבודות הפקה ללקוח</h3>
+          <button onclick="openOrderModal()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm">
+            + הוסף עבודה / מוצר
+          </button>
+        </div>
+
+        <div id="detailOrdersList" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD/EDIT CUSTOMER -->
+  <div id="customerFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 id="customerFormTitle" class="text-lg font-bold">לקוח חדש</h2>
+        <button onclick="closeModal('customerFormModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveCustomer(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="custId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">שם מלא *</label>
+          <input type="text" id="custName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">טלפון</label>
+            <input type="text" id="custPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">אימייל</label>
+            <input type="email" id="custEmail" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">עיר / כתובת</label>
+            <input type="text" id="custCity" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">סטטוס לקוח</label>
+            <select id="custStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">הערות</label>
+          <textarea id="custNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('customerFormModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700">שמור לקוח</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD/EDIT ORDER -->
+  <div id="orderFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 id="orderFormTitle" class="text-lg font-bold">הוספת עבודה / מוצר</h2>
+        <button onclick="closeModal('orderFormModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveOrder(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="orderId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות (למשל: עימוד, הדפסה, עריכה לשונית) *</label>
+          <input type="text" id="orderProductName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ספק מבצע</label>
+            <select id="orderSupplierId" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">סטטוס עבודה</label>
+            <select id="orderStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">מחיר ללקוח (₪)</label>
+            <input type="number" step="0.01" id="orderPrice" oninput="handlePaymentStatusChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">עלות ספק (₪)</label>
+            <input type="number" step="0.01" id="orderCost" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">מצב תשלום</label>
+            <select id="orderPaymentStatus" onchange="handlePaymentStatusChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="לא שולם">לא שולם</option>
+              <option value="שולם חלקית">שולם חלקית</option>
+              <option value="שולם במלואו">שולם במלואו</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">סכום ששולם בפועל (₪)</label>
+            <input type="number" step="0.01" id="orderPaidAmount" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">אמצעי תשלום</label>
+            <select id="orderPaymentMethod" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="">בחר...</option>
+              <option value="העברה בנקאית">העברה בנקאית</option>
+              <option value="אשראי">אשראי</option>
+              <option value="ביט / פייבוקס">ביט / פייבוקס</option>
+              <option value="מזומן">מזומן</option>
+              <option value="צ'ק">צ'ק</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תאריך</label>
+            <input type="date" id="orderDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">הערות</label>
+          <textarea id="orderNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('orderFormModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700">שמור עבודה</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD/EDIT SUPPLIER -->
+  <div id="supplierFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 id="supplierFormTitle" class="text-lg font-bold">ספק חדש</h2>
+        <button onclick="closeModal('supplierFormModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveSupplier(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="supId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">שם הספק / בית דפוס / מכון *</label>
+          <input type="text" id="supName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תחום התמחות</label>
+            <input type="text" id="supCategory" placeholder="עימוד, דפוס, הגהה..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">איש קשר</label>
+            <input type="text" id="supContact" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">טלפון</label>
+            <input type="text" id="supPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תנאי תשלום</label>
+            <input type="text" id="supTerms" placeholder="שוטף + 30 / מקדמה..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">הערות</label>
+          <textarea id="supNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('supplierFormModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700">שמור ספק</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD TRANSACTION -->
+  <div id="transactionFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold">הוספת תנועה ידנית (הכנסה / הוצאה)</h2>
+        <button onclick="closeModal('transactionFormModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveTransaction(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">סוג תנועה</label>
+            <select id="txType" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="expense">הוצאה</option>
+              <option value="income">הכנסה</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">סכום (₪) *</label>
+            <input type="number" step="0.01" id="txAmount" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">קטגוריה / תיאור *</label>
+            <input type="text" id="txCategory" required placeholder="שליחויות, תוכנות, פרסום..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תאריך</label>
+            <input type="date" id="txDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">גורם (שם לקוח / ספק / חברה)</label>
+            <input type="text" id="txPartyName" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">אמצעי תשלום</label>
+            <select id="txPaymentMethod" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="העברה בנקאית">העברה בנקאית</option>
+              <option value="אשראי">אשראי</option>
+              <option value="ביט / פייבוקס">ביט / פייבוקס</option>
+              <option value="מזומן">מזומן</option>
+              <option value="צ'ק">צ'ק</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">הערות</label>
+          <input type="text" id="txNotes" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('transactionFormModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700">שמור תנועה</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE STATUSES -->
+  <div id="statusesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold">ניהול סטטוסים</h2>
+        <button onclick="closeModal('statusesModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <div class="flex gap-2">
+        <input type="text" id="newStatusInput" placeholder="שם סטטוס חדש..." class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        <button onclick="addCustomStatus()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-bold rounded-lg">הוסף</button>
+      </div>
+      <ul id="statusesList" class="divide-y divide-slate-100 max-h-60 overflow-y-auto text-sm"></ul>
+    </div>
+  </div>
+
+  <div id="versionsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <div class="flex justify-between"><h2 class="text-lg font-bold">היסטוריית גרסאות</h2><button onclick="closeModal('versionsModal')" class="text-xl">&times;</button></div>
+      <p class="text-xs text-slate-500">לפני כל שחזור נשמר עותק של המצב הנוכחי.</p>
+      <ul id="versionsList" class="divide-y text-sm"></ul>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ktavim_crm_state_v2';
+    const SHEETS_URL_KEY = 'ktavim_sheets_webapp_url';
+
+    const DEFAULT_STATUSES = [
+      'לקוח ממתין להצעת מחיר',
+      'עבודה בתהליך הקלדה',
+      'עריכה לשונית ותורנית',
+      'בעימוד והכנה לדפוס',
+      'נשלח ללקוח אחרי עריכה להגהה',
+      'הושלם ונמסר'
+    ];
+
+    let state = {
+      statuses: [...DEFAULT_STATUSES],
+      customers: [],
+      suppliers: [],
+      orders: [],
+      transactions: []
+    };
+
+    let currentViewMode = 'grid';
+    let selectedCustomerId = null;
+    const REV_KEY='ktavim_rev', DIRTY_KEY='ktavim_dirty', HIST_KEY='ktavim_history';
+    let synced=false, pushing=false;
+    const today=()=>new Date().toLocaleDateString('sv-SE');
+    const clean=d=>{const o={};['statuses','customers','suppliers','orders','transactions'].forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k]:[]);if(!o.statuses.length)o.statuses=[...DEFAULT_STATUSES];return o;};
+    const hasData=d=>['customers','suppliers','orders','transactions'].some(k=>d[k]&&d[k].length);
+    const getHist=()=>{try{return JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch(e){return []}};
+    function snapshot(raw){
+      if(!raw)return; const l=getHist(); if(l[0]&&l[0].raw===raw)return;
+      l.unshift({time:Date.now(),raw}); l.length=Math.min(l.length,30);
+      while(l.length){try{localStorage.setItem(HIST_KEY,JSON.stringify(l));return}catch(e){l.pop()}}
+    }
+    function api(params={}){const u=new URL(getSheetsUrl());Object.entries({...params,key:sessionStorage.getItem('ktavim_code')||''}).forEach(([k,v])=>u.searchParams.set(k,v));return u.toString();}
+    function adopt(data,rev){
+      snapshot(localStorage.getItem(STORAGE_KEY));
+      state=clean(data); localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      localStorage.setItem(REV_KEY,rev); localStorage.removeItem(DIRTY_KEY); refreshAll();
+    }
+
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { state = clean(JSON.parse(saved)); }
+        catch (e) { localStorage.setItem(STORAGE_KEY+'_broken_'+Date.now(), saved); alert('הנתונים השמורים בדפדפן פגומים. נשמר מהם עותק. שחזר מהגיליון או מגיבוי.'); }
+      }
+      updateSheetsBadge();
+      refreshAll();
+      startSync();
+      window.addEventListener('online', startSync);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) startSync(); });
+    }
+
+
+    function saveState() {
+      snapshot(localStorage.getItem(STORAGE_KEY));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { alert('השמירה בדפדפן נכשלה! ייצא גיבוי עכשיו.'); }
+      localStorage.setItem(DIRTY_KEY, '1');
+      refreshAll();
+      if (getSheetsUrl()) synced ? pushToSheets(true) : startSync();
+    }
+
+    // --- GOOGLE SHEETS SYNC ---
+    function getSheetsUrl() {
+      return (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
+    }
+
+    function updateSheetsBadge(status = null, customMsg = null) {
+      const url = getSheetsUrl();
+      const btn = document.getElementById('sheetsStatusBtn');
+      const dot = document.getElementById('sheetsStatusDot');
+      const txt = document.getElementById('sheetsStatusText');
+      const syncBtn = document.getElementById('manualSyncBtn');
+
+      if (!url) {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        txt.textContent = 'חבר ל-Google Sheets';
+        syncBtn.classList.add('hidden');
+        syncBtn.classList.remove('flex');
+        return;
+      }
+
+      syncBtn.classList.remove('hidden');
+      syncBtn.classList.add('flex');
+
+      if (status === 'syncing') {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm bg-indigo-50 text-indigo-700 border-indigo-200';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping';
+        txt.textContent = 'מסנכרן מול Sheets...';
+      } else if (status === 'error') {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm bg-rose-50 text-rose-700 border-rose-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        txt.textContent = customMsg || 'שגיאת סנכרון (לחץ לבדיקה)';
+      } else {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        txt.textContent = customMsg || 'מחובר ל-Sheets ✓';
+      }
+    }
+
+    function openSheetsModal() {
+      document.getElementById('sheetsUrlInput').value = getSheetsUrl();
+      const info = document.getElementById('sheetsLastSyncInfo');
+      info.textContent = getSheetsUrl()
+        ? 'מחובר לכתובת שהוזנה. לחץ "שמור וסנכרן עכשיו" לשליחת הנתונים לגיליון.'
+        : 'סטטוס: טרם חובר לגיליון.';
+      document.getElementById('sheetsModal').classList.remove('hidden');
+    }
+
+    async function saveSheetsConnection() {
+      const url = document.getElementById('sheetsUrlInput').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) return alert('כתובת לא תקינה');
+      if (url !== getSheetsUrl()) { localStorage.removeItem(REV_KEY); synced = false; }
+      url ? localStorage.setItem(SHEETS_URL_KEY, url) : localStorage.removeItem(SHEETS_URL_KEY);
+      closeModal('sheetsModal'); updateSheetsBadge();
+      await startSync();
+    }
+
+    async function syncNow() { await startSync(); }
+
+    let starting = false;
+    async function startSync() {
+      if (!getSheetsUrl() || starting || pushing) return;
+      starting = true; synced = false; updateSheetsBadge('syncing');
+      let push = false;
+      try {
+        const j = await (await fetch(api())).json();
+        if (j.status !== 'ok') throw new Error(j.message);
+        if (j.rev === undefined) { updateSheetsBadge('error', 'יש לעדכן את הסקריפט בגיליון'); return; }
+        const known = localStorage.getItem(REV_KEY), dirty = localStorage.getItem(DIRTY_KEY);
+        synced = true;
+        if (!j.data) { localStorage.setItem(REV_KEY, j.rev); push = hasData(state); }
+        else if (String(j.rev) === known) push = !!dirty;
+        else if (!hasData(state) || (known !== null && !dirty)) adopt(j.data, j.rev);
+        else if (confirm('הנתונים בגיליון שונים מאלה שבמחשב זה.\n\nאישור: לטעון את הגיליון (עותק מקומי יישמר בהיסטוריה)\nביטול: להעלות את נתוני המחשב (הגרסה שבגיליון תישמר בהיסטוריה)')) adopt(j.data, j.rev);
+        else { localStorage.setItem(REV_KEY, j.rev); push = true; }
+        updateSheetsBadge('ok');
+      } catch (e) { updateSheetsBadge('error', 'אין חיבור, נשמר מקומית'); }
+      finally { starting = false; }
+      if (push) await pushToSheets(true);
+    }
+
+    async function pushToSheets(silent = false) {
+      if (!getSheetsUrl() || !synced || pushing) return;
+      pushing = true; updateSheetsBadge('syncing');
+      const body = JSON.stringify(state);
+      let again = false, conflict = false;
+      try {
+        const res = await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ data: JSON.parse(body), baseRev: Number(localStorage.getItem(REV_KEY)) }) });
+        const j = await res.json();
+        if (j.status === 'conflict') conflict = true;
+        else if (j.status === 'ok') {
+          localStorage.setItem(REV_KEY, j.rev);
+          again = JSON.stringify(state) !== body;
+          if (!again) localStorage.removeItem(DIRTY_KEY);
+          updateSheetsBadge('ok', 'סונכרן ✓');
+        } else throw new Error(j.message);
+      } catch (e) { updateSheetsBadge('error', 'לא סונכרן, נשמר מקומית'); if (!silent) alert('הסנכרון נכשל'); }
+      finally { pushing = false; }
+      if (conflict) await startSync(); else if (again) await pushToSheets(silent);
+    }
+
+    async function pullFromSheets() {
+      const url = document.getElementById('sheetsUrlInput').value.trim() || getSheetsUrl();
+      if (!url || !confirm('להחליף את הנתונים במחשב בנתוני הגיליון?')) return;
+      localStorage.setItem(SHEETS_URL_KEY, url);
+      try {
+        const j = await (await fetch(api())).json();
+        if (j.status !== 'ok' || !j.data || !hasData(clean(j.data))) return alert('אין נתונים בגיליון. לא שונה דבר.');
+        adopt(j.data, j.rev ?? 0); synced = j.rev !== undefined; closeModal('sheetsModal');
+      } catch (e) { alert('המשיכה נכשלה. לא שונה דבר.'); }
+    }
+
+    let serverVersions = [];
+    async function openVersions() {
+      const list = document.getElementById('versionsList');
+      const row = (label, call) => `<li class="py-2 flex justify-between gap-2"><span>${escapeHtml(label)}</span><button onclick="${call}" class="text-indigo-700 font-bold">שחזר</button></li>`;
+      const fmt = t => new Date(t).toLocaleString('he-IL');
+      const local = getHist().map((v, i) => row('מחשב זה: ' + fmt(v.time), `restoreLocal(${i})`)).join('');
+      list.innerHTML = local || '<li>אין עדיין גרסאות</li>';
+      document.getElementById('versionsModal').classList.remove('hidden');
+      if (!getSheetsUrl()) return;
+      try {
+        const j = await (await fetch(api({ action: 'versions' }))).json();
+        serverVersions = j.versions || [];
+        list.innerHTML = serverVersions.map(v => row('גיליון: ' + fmt(v.time) + ' | לקוחות: ' + v.customers, `restoreServer(${Number(v.rev)})`)).join('') + local;
+      } catch (e) {}
+    }
+    function applyRestore(data) {
+      if (!confirm('לשחזר את הגרסה הזו?')) return;
+      state = clean(data); saveState(); closeModal('versionsModal'); closeModal('customerDetailModal');
+    }
+    function restoreLocal(i) { applyRestore(JSON.parse(getHist()[i].raw)); }
+    async function restoreServer(rev) {
+      try { const j = await (await fetch(api({ action: 'version', rev }))).json(); if (!j.data) throw 0; applyRestore(j.data); }
+      catch (e) { alert('לא הצלחנו לטעון את הגרסה'); }
+    }
+    function deleteCustomer() {
+      const n = state.orders.filter(o => o.customerId === selectedCustomerId).length;
+      if (!confirm(`למחוק את הלקוח ואת ${n} העבודות שלו? (אפשר לשחזר מההיסטוריה)`)) return;
+      state.orders = state.orders.filter(o => o.customerId !== selectedCustomerId);
+      state.customers = state.customers.filter(c => c.id !== selectedCustomerId);
+      closeModal('customerDetailModal'); saveState();
+    }
+
+    // --- RENDERING & UI ---
+    function refreshAll() {
+      populateStatusSelects();
+      updateKPIs();
+      renderCustomers();
+      renderSuppliers();
+      renderTransactions();
+      if (selectedCustomerId) renderCustomerDetail();
+    }
+
+    function updateKPIs() {
+      const ordersPaid = state.orders.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
+      const ordersTotal = state.orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+      const ordersCost = state.orders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+
+      const manualInc = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const manualExp = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const totalIncome = ordersPaid + manualInc;
+      const totalExpense = ordersCost + manualExp;
+      const pending = state.orders.reduce((s, o) => s + Math.max(0, (Number(o.price) || 0) - (Number(o.paidAmount) || 0)), 0);
+      const activeOrders = state.orders.filter(o => o.status !== 'הושלם ונמסר').length;
+
+      document.getElementById('kpiIncome').textContent = `₪${totalIncome.toLocaleString()}`;
+      document.getElementById('kpiIncomeSub').textContent = `מתוך ₪${ordersTotal.toLocaleString()} סך עסקאות`;
+      document.getElementById('kpiExpense').textContent = `₪${totalExpense.toLocaleString()}`;
+      document.getElementById('kpiProfitSub').textContent = `רווח תזרימי: ₪${(totalIncome - totalExpense).toLocaleString()}`;
+      document.getElementById('kpiPending').textContent = `₪${pending.toLocaleString()}`;
+      document.getElementById('kpiPendingSub').textContent = `שולם בהזמנות: ₪${ordersPaid.toLocaleString()}`;
+      document.getElementById('kpiActiveOrders').textContent = activeOrders;
+      document.getElementById('kpiTotalOrdersSub').textContent = `מתוך ${state.orders.length} מוצרים רשומים`;
+
+      document.getElementById('badge-customers').textContent = state.customers.length;
+      document.getElementById('badge-suppliers').textContent = state.suppliers.length;
+      document.getElementById('badge-transactions').textContent = buildUnifiedTransactions().length;
+    }
+
+    function switchTab(tab) {
+      ['customers', 'suppliers', 'transactions'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function setCustomerView(mode) {
+      currentViewMode = mode;
+      document.getElementById('btnViewGrid').className = mode === 'grid' ? 'px-2.5 py-1.5 rounded-md bg-white text-indigo-700 shadow-sm font-bold' : 'px-2.5 py-1.5 rounded-md text-slate-600';
+      document.getElementById('btnViewTable').className = mode === 'table' ? 'px-2.5 py-1.5 rounded-md bg-white text-indigo-700 shadow-sm font-bold' : 'px-2.5 py-1.5 rounded-md text-slate-600';
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('customerSearch').value || '').toLowerCase();
+      const statusFilter = document.getElementById('customerStatusFilter').value;
+      const container = document.getElementById('customersContainer');
+
+      const filtered = state.customers.filter(c => {
+        const matchQ = !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.city || '').toLowerCase().includes(q) || (c.status || '').toLowerCase().includes(q);
+        const matchS = statusFilter === 'ALL' || c.status === statusFilter;
+        return matchQ && matchS;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl p-10 text-center text-slate-400 border border-slate-200">לא נמצאו לקוחות תואמים. לחץ על "+ לקוח חדש" כדי להתחיל.</div>`;
+        return;
+      }
+
+      if (currentViewMode === 'grid') {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+        container.innerHTML = filtered.map(c => {
+          const orders = state.orders.filter(o => o.customerId === c.id);
+          const total = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+          const paid = orders.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
+          const balance = Math.max(0, total - paid);
+          return `
+            <div onclick="openCustomerDetail('${c.id}')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-indigo-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(c.name)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.phone || '')} ${c.city ? '• ' + escapeHtml(c.city) : ''}</p>
+                  </div>
+                  <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-sm">${escapeHtml((c.name || '?')[0])}</span>
+                </div>
+                <div class="mt-3">
+                  <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">• ${escapeHtml(c.status || 'פעיל')}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl text-center border border-slate-100">
+                <div>
+                  <p class="text-[10px] text-slate-400">סך עסקאות</p>
+                  <p class="text-xs font-bold text-slate-800">₪${total.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-400">שולם בפועל</p>
+                  <p class="text-xs font-bold text-emerald-600">₪${paid.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-400">יתרה</p>
+                  <p class="text-xs font-bold text-amber-600">₪${balance.toLocaleString()}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.className = 'bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto';
+        container.innerHTML = `
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+              <tr>
+                <th class="py-3 px-4">שם לקוח</th>
+                <th class="py-3 px-4">טלפון</th>
+                <th class="py-3 px-4">סטטוס</th>
+                <th class="py-3 px-4">עבודות</th>
+                <th class="py-3 px-4">סך עסקאות</th>
+                <th class="py-3 px-4">שולם</th>
+                <th class="py-3 px-4">יתרה</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.map(c => {
+                const orders = state.orders.filter(o => o.customerId === c.id);
+                const total = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+                const paid = orders.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
+                return `
+                  <tr onclick="openCustomerDetail('${c.id}')" class="hover:bg-indigo-50/40 cursor-pointer">
+                    <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(c.name)}</td>
+                    <td class="py-3 px-4 text-slate-600">${escapeHtml(c.phone || '-')}</td>
+                    <td class="py-3 px-4"><span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(c.status || '')}</span></td>
+                    <td class="py-3 px-4">${orders.length}</td>
+                    <td class="py-3 px-4 font-semibold">₪${total.toLocaleString()}</td>
+                    <td class="py-3 px-4 text-emerald-600 font-semibold">₪${paid.toLocaleString()}</td>
+                    <td class="py-3 px-4 text-amber-600 font-semibold">₪${Math.max(0, total - paid).toLocaleString()}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function openCustomerDetail(id) {
+      selectedCustomerId = id;
+      renderCustomerDetail();
+      document.getElementById('customerDetailModal').classList.remove('hidden');
+    }
+
+    function renderCustomerDetail() {
+      const c = state.customers.find(x => x.id === selectedCustomerId);
+      if (!c) return;
+      document.getElementById('detailCustName').textContent = c.name;
+      document.getElementById('detailCustMeta').textContent = `${c.phone || ''} ${c.city ? '• ' + c.city : ''} ${c.status ? '• סטטוס: ' + c.status : ''}`;
+
+      const orders = state.orders.filter(o => o.customerId === c.id);
+      const total = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+      const paid = orders.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
+      const balance = Math.max(0, total - paid);
+
+      document.getElementById('detailCustExtra').textContent = [c.email, c.notes].filter(Boolean).join('\n');
+      document.getElementById('detailCustSummary').innerHTML = `
+        <div><p class="text-xs text-slate-500">סך הזמנות</p><p class="text-lg font-extrabold text-slate-900">₪${total.toLocaleString()}</p></div>
+        <div><p class="text-xs text-slate-500">שולם בפועל</p><p class="text-lg font-extrabold text-emerald-600">₪${paid.toLocaleString()}</p></div>
+        <div><p class="text-xs text-slate-500">יתרה לתשלום</p><p class="text-lg font-extrabold text-amber-600">₪${balance.toLocaleString()}</p></div>
+      `;
+
+      const listEl = document.getElementById('detailOrdersList');
+      if (!orders.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">עדיין לא הוגדרו עבודות או מוצרים ללקוח זה.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = orders.map(o => {
+        const sup = state.suppliers.find(s => s.id === o.supplierId);
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${escapeHtml(o.productName)}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">${escapeHtml(o.status || '')}</span>
+              </div>
+              <p class="text-xs text-slate-500">
+                ספק: <strong>${sup ? escapeHtml(sup.name) : 'ללא ספק'}</strong> •
+                מצב תשלום: <strong>${escapeHtml(o.paymentStatus || 'לא שולם')}</strong>
+                ${o.paymentMethod ? ' (' + escapeHtml(o.paymentMethod) + ')' : ''}
+              </p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-left">
+                <p class="text-xs text-slate-500">מחיר: <strong>₪${(Number(o.price)||0).toLocaleString()}</strong> | שולם: <strong class="text-emerald-600">₪${(Number(o.paidAmount)||0).toLocaleString()}</strong></p>
+                <p class="text-[11px] text-rose-600">עלות ספק: ₪${(Number(o.cost)||0).toLocaleString()}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openOrderModal('${o.id}')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg font-medium">ערוך</button>
+                <button onclick="deleteOrder('${o.id}')" class="px-2.5 py-1 text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-medium">מחק</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSuppliers() {
+      const q = (document.getElementById('supplierSearch').value || '').toLowerCase();
+      const container = document.getElementById('suppliersContainer');
+      const filtered = state.suppliers.filter(s => !q || (s.name || '').toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q) || (s.contactPerson || '').toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-xl p-10 text-center text-slate-400 border border-slate-200">לא נמצאו ספקים.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const supOrders = state.orders.filter(o => o.supplierId === s.id);
+        const totalCost = supOrders.reduce((sum, o) => sum + (Number(o.cost) || 0), 0);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between">
+                <div>
+                  <h3 class="font-bold text-slate-900">${escapeHtml(s.name)}</h3>
+                  <p class="text-xs text-indigo-600 font-medium">${escapeHtml(s.category || '')}</p>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="openSupplierModal('${s.id}')" class="text-xs px-2 py-1 bg-slate-100 rounded hover:bg-slate-200">ערוך</button>
+                  <button onclick="deleteSupplier('${s.id}')" class="text-xs px-2 py-1 bg-rose-50 text-rose-600 rounded hover:bg-rose-100">מחק</button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">${s.contactPerson ? 'איש קשר: ' + escapeHtml(s.contactPerson) + ' • ' : ''}${escapeHtml(s.phone || '')}</p>
+              ${s.paymentTerms ? `<p class="text-xs text-slate-400 mt-1">תנאי תשלום: ${escapeHtml(s.paymentTerms)}</p>` : ''}
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl flex justify-between text-xs border border-slate-100">
+              <span>עבודות משויכות: <strong>${supOrders.length}</strong></span>
+              <span>סה"כ עלויות: <strong class="text-rose-600">₪${totalCost.toLocaleString()}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildUnifiedTransactions() {
+      const rows = [];
+      state.orders.forEach(o => {
+        const cust = state.customers.find(c => c.id === o.customerId);
+        const sup = state.suppliers.find(s => s.id === o.supplierId);
+        if ((Number(o.paidAmount) || 0) > 0) {
+          rows.push({
+            id: 'AUTO-IN-' + o.id,
+            date: o.date || '',
+            type: 'income',
+            category: o.productName,
+            party: cust ? cust.name : 'לקוח',
+            method: o.paymentMethod || '-',
+            source: 'אוטומטי (לקוח)',
+            amount: Number(o.paidAmount) || 0,
+            manual: false
+          });
+        }
+        if ((Number(o.cost) || 0) > 0) {
+          rows.push({
+            id: 'AUTO-OUT-' + o.id,
+            date: o.date || '',
+            type: 'expense',
+            category: o.productName,
+            party: sup ? sup.name : 'ללא ספק',
+            method: '-',
+            source: 'אוטומטי (עלות ספק)',
+            amount: Number(o.cost) || 0,
+            manual: false
+          });
+        }
+      });
+      state.transactions.forEach(t => {
+        rows.push({
+          id: t.id,
+          date: t.date || '',
+          type: t.type,
+          category: t.category,
+          party: t.partyName || '-',
+          method: t.paymentMethod || '-',
+          source: 'רישום ידני',
+          amount: Number(t.amount) || 0,
+          manual: true
+        });
+      });
+      return rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function renderTransactions() {
+      const typeFilter = document.getElementById('txTypeFilter').value;
+      const q = (document.getElementById('txSearch').value || '').toLowerCase();
+      const tbody = document.getElementById('transactionsTableBody');
+
+      const rows = buildUnifiedTransactions().filter(r => {
+        const matchType = typeFilter === 'ALL' || r.type === typeFilter;
+        const matchQ = !q || (r.category || '').toLowerCase().includes(q) || (r.party || '').toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">אין תנועות להצגה.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(r.date || '-')}</td>
+          <td class="py-3 px-4">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${r.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+              ${r.type === 'income' ? 'הכנסה' : 'הוצאה'}
+            </span>
+          </td>
+          <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(r.category)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(r.party)}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(r.method)}</td>
+          <td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(r.source)}</td>
+          <td class="py-3 px-4 font-bold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">₪${r.amount.toLocaleString()}</td>
+          <td class="py-3 px-4">
+            ${r.manual ? `<button onclick="deleteTransaction('${r.id}')" class="text-xs text-rose-600 hover:underline">מחק</button>` : '<span class="text-xs text-slate-300">מקושר</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // --- FORMS & MODALS ---
+    function populateStatusSelects() {
+      const filterEl = document.getElementById('customerStatusFilter');
+      const curFilter = filterEl.value;
+      filterEl.innerHTML = `<option value="ALL">כל הסטטוסים (${state.statuses.length})</option>` +
+        state.statuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      filterEl.value = curFilter || 'ALL';
+
+      ['custStatus', 'orderStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = state.statuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      });
+
+      const supSel = document.getElementById('orderSupplierId');
+      if (supSel) {
+        supSel.innerHTML = `<option value="">-- ללא ספק --</option>` +
+          state.suppliers.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      }
+    }
+
+    function openCustomerModal(id = null) {
+      populateStatusSelects();
+      document.getElementById('customerFormTitle').textContent = id ? 'עריכת פרטי לקוח' : 'לקוח חדש';
+      const c = id ? state.customers.find(x => x.id === id) : null;
+      document.getElementById('custId').value = c ? c.id : '';
+      document.getElementById('custName').value = c ? c.name : '';
+      document.getElementById('custPhone').value = c ? c.phone : '';
+      document.getElementById('custEmail').value = c ? c.email : '';
+      document.getElementById('custCity').value = c ? c.city : '';
+      document.getElementById('custStatus').value = c ? c.status : state.statuses[0];
+      document.getElementById('custNotes').value = c ? c.notes : '';
+      document.getElementById('customerFormModal').classList.remove('hidden');
+    }
+
+    function editCurrentCustomer() {
+      if (selectedCustomerId) openCustomerModal(selectedCustomerId);
+    }
+
+    function saveCustomer(e) {
+      e.preventDefault();
+      const id = document.getElementById('custId').value;
+      const obj = {
+        id: id || 'CUST-' + Date.now(),
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        email: document.getElementById('custEmail').value.trim(),
+        city: document.getElementById('custCity').value.trim(),
+        status: document.getElementById('custStatus').value,
+        notes: document.getElementById('custNotes').value.trim()
+      };
+      if (id) {
+        const idx = state.customers.findIndex(x => x.id === id);
+        if (idx > -1) state.customers[idx] = obj;
+      } else {
+        state.customers.unshift(obj);
+      }
+      closeModal('customerFormModal');
+      saveState();
+    }
+
+    function openOrderModal(orderId = null) {
+      populateStatusSelects();
+      document.getElementById('orderFormTitle').textContent = orderId ? 'עריכת עבודה / מוצר' : 'הוספת עבודה / מוצר';
+      const o = orderId ? state.orders.find(x => x.id === orderId) : null;
+      document.getElementById('orderId').value = o ? o.id : '';
+      document.getElementById('orderProductName').value = o ? o.productName : '';
+      document.getElementById('orderSupplierId').value = o ? (o.supplierId || '') : '';
+      document.getElementById('orderStatus').value = o ? o.status : state.statuses[0];
+      document.getElementById('orderPrice').value = o ? o.price : '';
+      document.getElementById('orderCost').value = o ? o.cost : '';
+      document.getElementById('orderPaymentStatus').value = o ? (o.paymentStatus || 'לא שולם') : 'לא שולם';
+      document.getElementById('orderPaidAmount').value = o ? (o.paidAmount || 0) : 0;
+      document.getElementById('orderPaymentMethod').value = o ? (o.paymentMethod || '') : '';
+      document.getElementById('orderDate').value = o ? (o.date || '') : today();
+      document.getElementById('orderNotes').value = o ? (o.notes || '') : '';
+      document.getElementById('orderFormModal').classList.remove('hidden');
+    }
+
+    function handlePaymentStatusChange() {
+      const st = document.getElementById('orderPaymentStatus').value;
+      const price = Number(document.getElementById('orderPrice').value) || 0;
+      const paidEl = document.getElementById('orderPaidAmount');
+      if (st === 'שולם במלואו') paidEl.value = price;
+      else if (st === 'לא שולם') paidEl.value = 0;
+    }
+
+    function saveOrder(e) {
+      e.preventDefault();
+      const id = document.getElementById('orderId').value;
+      const obj = {
+        id: id || 'ORD-' + Date.now(),
+        customerId: selectedCustomerId,
+        productName: document.getElementById('orderProductName').value.trim(),
+        supplierId: document.getElementById('orderSupplierId').value,
+        status: document.getElementById('orderStatus').value,
+        price: Number(document.getElementById('orderPrice').value) || 0,
+        cost: Number(document.getElementById('orderCost').value) || 0,
+        paymentStatus: document.getElementById('orderPaymentStatus').value,
+        paidAmount: Number(document.getElementById('orderPaidAmount').value) || 0,
+        paymentMethod: document.getElementById('orderPaymentMethod').value,
+        date: document.getElementById('orderDate').value,
+        notes: document.getElementById('orderNotes').value.trim()
+      };
+      if (id) {
+        const idx = state.orders.findIndex(x => x.id === id);
+        if (idx > -1) state.orders[idx] = obj;
+      } else {
+        state.orders.unshift(obj);
+      }
+      closeModal('orderFormModal');
+      saveState();
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('למחוק עבודה זו?')) return;
+      state.orders = state.orders.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function openSupplierModal(id = null) {
+      document.getElementById('supplierFormTitle').textContent = id ? 'עריכת ספק' : 'ספק חדש';
+      const s = id ? state.suppliers.find(x => x.id === id) : null;
+      document.getElementById('supId').value = s ? s.id : '';
+      document.getElementById('supName').value = s ? s.name : '';
+      document.getElementById('supCategory').value = s ? s.category : '';
+      document.getElementById('supContact').value = s ? s.contactPerson : '';
+      document.getElementById('supPhone').value = s ? s.phone : '';
+      document.getElementById('supTerms').value = s ? s.paymentTerms : '';
+      document.getElementById('supNotes').value = s ? s.notes : '';
+      document.getElementById('supplierFormModal').classList.remove('hidden');
+    }
+
+    function saveSupplier(e) {
+      e.preventDefault();
+      const id = document.getElementById('supId').value;
+      const obj = {
+        id: id || 'SUP-' + Date.now(),
+        name: document.getElementById('supName').value.trim(),
+        category: document.getElementById('supCategory').value.trim(),
+        contactPerson: document.getElementById('supContact').value.trim(),
+        phone: document.getElementById('supPhone').value.trim(),
+        paymentTerms: document.getElementById('supTerms').value.trim(),
+        notes: document.getElementById('supNotes').value.trim()
+      };
+      if (id) {
+        const idx = state.suppliers.findIndex(x => x.id === id);
+        if (idx > -1) state.suppliers[idx] = obj;
+      } else {
+        state.suppliers.unshift(obj);
+      }
+      closeModal('supplierFormModal');
+      saveState();
+    }
+
+    function deleteSupplier(id) {
+      if (!confirm('למחוק ספק זה? העבודות והעלויות יישארו, ללא שיוך לספק.')) return;
+      state.orders.forEach(o => { if (o.supplierId === id) o.supplierId = ''; });
+      state.suppliers = state.suppliers.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function openTransactionModal() {
+      document.getElementById('txDate').value = today();
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txCategory').value = '';
+      document.getElementById('txPartyName').value = '';
+      document.getElementById('txNotes').value = '';
+      document.getElementById('transactionFormModal').classList.remove('hidden');
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      state.transactions.unshift({
+        id: 'TX-' + Date.now(),
+        type: document.getElementById('txType').value,
+        amount: Number(document.getElementById('txAmount').value) || 0,
+        category: document.getElementById('txCategory').value.trim(),
+        date: document.getElementById('txDate').value,
+        partyName: document.getElementById('txPartyName').value.trim(),
+        paymentMethod: document.getElementById('txPaymentMethod').value,
+        notes: document.getElementById('txNotes').value.trim()
+      });
+      closeModal('transactionFormModal');
+      saveState();
+    }
+
+    function deleteTransaction(id) {
+      if (!confirm('למחוק תנועה זו?')) return;
+      state.transactions = state.transactions.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function openStatusesModal() {
+      renderStatusesList();
+      document.getElementById('statusesModal').classList.remove('hidden');
+    }
+
+    function renderStatusesList() {
+      document.getElementById('statusesList').innerHTML = state.statuses.map((s, idx) => `
+        <li class="py-2 flex items-center justify-between">
+          <span>${escapeHtml(s)}</span>
+          <button onclick="removeStatus(${idx})" class="text-xs text-rose-600 hover:underline">הסר</button>
+        </li>
+      `).join('');
+    }
+
+    function addCustomStatus() {
+      const inp = document.getElementById('newStatusInput');
+      const val = inp.value.trim();
+      if (!val || state.statuses.includes(val)) return;
+      state.statuses.push(val);
+      inp.value = '';
+      renderStatusesList();
+      saveState();
+    }
+
+    function removeStatus(idx) {
+      if (state.statuses.length <= 1) return;
+      if ([...state.customers, ...state.orders].some(x => x.status === state.statuses[idx])) return alert('הסטטוס בשימוש. שנה קודם את הרשומות המשויכות אליו.');
+      state.statuses.splice(idx, 1);
+      renderStatusesList();
+      saveState();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ktavim-backup-${today()}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.customers) && confirm('להחליף את כל הנתונים בקובץ הגיבוי?')) {
+            state = clean(parsed);
+            saveState();
+            alert('הגיבוי שוחזר בהצלחה!');
+          }
+        } catch (err) { alert('קובץ גיבוי לא תקין.'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'customerDetailModal') selectedCustomerId = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    const HASH_KEY='ktavim_code_hash';
+    async function hash(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ktavim:'+t));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('');}
+    function enter(){document.getElementById('gate').style.display='none';init();}
+    async function login(e){
+      e.preventDefault();
+      const msg=document.getElementById('gateMsg'), code=document.getElementById('gateCode').value;
+      const url=getSheetsUrl()||document.getElementById('gateUrl').value.trim();
+      if(!url.startsWith('https://script.google.com/'))return msg.textContent='הזן את כתובת הסקריפט';
+      msg.textContent='בודק...';
+      const u=new URL(url); u.searchParams.set('key',code); u.searchParams.set('action','versions');
+      let j=null; try{j=await (await fetch(u)).json();}catch(err){}
+      if(j){
+        if(!j.auth){localStorage.removeItem(HASH_KEY);return msg.textContent=j.message==='unauthorized'?'קוד שגוי':'יש לעדכן ולפרוס מחדש את הסקריפט';}
+        localStorage.setItem(HASH_KEY,await hash(code));
+      } else if(await hash(code)!==localStorage.getItem(HASH_KEY)) return msg.textContent='אין חיבור או שהקוד שגוי';
+      localStorage.setItem(SHEETS_URL_KEY,url); sessionStorage.setItem('ktavim_code',code); enter();
+    }
+    function logout(){sessionStorage.removeItem('ktavim_code');location.reload();}
+    if(getSheetsUrl())document.getElementById('gateUrl').style.display='none';
+    if(getSheetsUrl()&&sessionStorage.getItem('ktavim_code'))enter();
+  </script>
+</body>
+</html>
