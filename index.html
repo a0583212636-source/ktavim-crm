@@ -5,33 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>כתבים - הפקת ספרים | כרטסת לקוחות</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; color: #0f172a; }
     .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    /* design */
+    :root{--ink:#262261;--gold:#ac4e1e;--paper:#f4f5f8}
+    body{background:var(--paper)}
+    h1,h2,h3,[id^=kpi]:not([id$=Sub]){font-family:'Frank Ruhl Libre',serif}
+    header{background:#fff!important;border-bottom:3px solid var(--gold)!important}
+    main>section:first-child>div{border-top:3px solid var(--gold);border-radius:10px}
+    .bg-indigo-600{background-color:var(--ink)!important}
+    .bg-indigo-600:hover{background-color:#38338a!important}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(--gold)}
+    #customersContainer.grid>div,#suppliersContainer>div{border-right:4px solid var(--ink)}
+    .modal-backdrop>div{max-height:92vh;overflow-y:auto}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="gate" style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">
+    <form onsubmit="login(event)" class="w-full max-w-xs space-y-3 text-center">
+      <img src="data:image/webp;base64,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" alt="כתבים" class="w-full">
+      <input type="url" id="gateUrl" dir="ltr" placeholder="כתובת הסקריפט (/exec)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+      <input type="password" id="gateCode" required placeholder="קוד כניסה" autocomplete="current-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-center">
+      <button class="w-full bg-indigo-600 text-white font-bold rounded-lg py-2">כניסה</button>
+      <p id="gateMsg" class="text-sm text-rose-600"></p>
+    </form>
+  </div>
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="bg-[#1e1b4b] text-amber-400 px-3.5 py-2 rounded-xl font-extrabold text-xl tracking-wide shadow-sm border border-amber-400/30">
-          •כתבים•
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900">כתבים - הפקת ספרים</h1>
-            <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full border border-indigo-100">כרטסת לקוחות</span>
-          </div>
-          <p class="text-xs text-slate-500">מכתב היד עד לספר מודפס • ניהול לקוחות, ספקים ותזרים</p>
-        </div>
-      </div>
+      <img src="data:image/webp;base64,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" alt="כתבים - הפקת ספרים" style="height:92px;width:auto">
 
       <!-- Actions & Sheets Sync -->
       <div class="flex flex-wrap items-center gap-2">
@@ -45,15 +55,13 @@
           <span>↻ סנכרן</span>
         </button>
 
-        <!-- Version History Button -->
-        <button onclick="openVersionsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 transition shadow-sm">
-          <span>🕒 גרסאות קודמות</span>
-          <span id="versionsCountBadge" class="bg-amber-200 text-amber-900 px-1.5 py-0.2 rounded-full text-[11px] font-bold">0</span>
-        </button>
-
         <button onclick="openStatusesModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
           <span>◈ ניהול סטטוסים</span>
         </button>
+
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300">יציאה</button>
+
+        <button onclick="openVersions()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">⟲ היסטוריית גרסאות</button>
 
         <button onclick="exportJSON()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
           <span>↓ ייצוא גיבוי</span>
@@ -193,33 +201,6 @@
 
   </main>
 
-  <!-- MODAL: VERSION HISTORY (גרסאות קודמות) -->
-  <div id="versionsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
-      <div class="p-5 bg-amber-50/70 border-b border-amber-200 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">🕒 היסטוריית גרסאות ושחזור</h2>
-          <p class="text-xs text-slate-600 mt-0.5">כל גרסה שנשמרה ב-Google Sheets או בדפדפן נשמרת כאן אוטומטית לפני כל סנכרון, כך ששום מידע לא נמחק לצמיתות.</p>
-        </div>
-        <button onclick="closeModal('versionsModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
-      </div>
-
-      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs text-slate-600">אפשר ליצור נקודת שמירה ידנית בכל רגע או לרענן מהענן:</span>
-        <div class="flex items-center gap-2">
-          <button onclick="createManualSnapshot()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold rounded-lg">
-            + שמור נקודת שחזור עכשיו
-          </button>
-          <button onclick="loadCloudVersions()" id="refreshCloudVersionsBtn" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg">
-            ↻ טען גרסאות מ-Sheets
-          </button>
-        </div>
-      </div>
-
-      <div id="versionsListContainer" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
-    </div>
-  </div>
-
   <!-- MODAL: GOOGLE SHEETS CONNECTION -->
   <div id="sheetsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
@@ -229,7 +210,7 @@
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        הדבק כאן את כתובת ה-Web App שיצרת ב-Google Apps Script (כתובת המסתיימת ב-<strong>/exec</strong>). לפני כל סנכרון, המערכת שומרת אוטומטית עותק של הגרסה הקודמת בהיסטוריית הגרסאות.
+        הדבק כאן את כתובת ה-Web App שיצרת ב-Google Apps Script (כתובת המסתיימת ב-<strong>/exec</strong>). המערכת תשמור את הכתובת בדפדפן ותסנכרן את כל הלשוניות אוטומטית.
       </p>
 
       <div>
@@ -265,13 +246,16 @@
         </div>
         <div class="flex items-center gap-2">
           <button onclick="editCurrentCustomer()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-50">ערוך פרטי לקוח</button>
+          <button onclick="deleteCustomer()" class="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">מחק לקוח</button>
           <button onclick="closeModal('customerDetailModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
         </div>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <p id="detailCustExtra" class="text-sm text-slate-600 whitespace-pre-wrap"></p>
         <div id="detailCustSummary" class="grid grid-cols-3 gap-3 bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-100 text-center"></div>
 
+        <!-- Orders list -->
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-slate-800">מוצרים ועבודות הפקה ללקוח</h3>
           <button onclick="openOrderModal()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm">
@@ -339,7 +323,7 @@
       <form onsubmit="saveOrder(event)" class="space-y-3 text-sm">
         <input type="hidden" id="orderId" />
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות (למשל: עימוד, הדפסה, עריכה לשונית) *</label>
           <input type="text" id="orderProductName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -524,10 +508,17 @@
     </div>
   </div>
 
+  <div id="versionsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <div class="flex justify-between"><h2 class="text-lg font-bold">היסטוריית גרסאות</h2><button onclick="closeModal('versionsModal')" class="text-xl">&times;</button></div>
+      <p class="text-xs text-slate-500">לפני כל שחזור נשמר עותק של המצב הנוכחי.</p>
+      <ul id="versionsList" class="divide-y text-sm"></ul>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'ktavim_crm_state_v2';
     const SHEETS_URL_KEY = 'ktavim_sheets_webapp_url';
-    const VERSIONS_KEY = 'ktavim_crm_versions_v1';
 
     const DEFAULT_STATUSES = [
       'לקוח ממתין להצעת מחיר',
@@ -546,212 +537,50 @@
       transactions: []
     };
 
-    let versionHistory = [];
     let currentViewMode = 'grid';
     let selectedCustomerId = null;
+    const REV_KEY='ktavim_rev', DIRTY_KEY='ktavim_dirty', HIST_KEY='ktavim_history';
+    let synced=false, pushing=false;
+    const today=()=>new Date().toLocaleDateString('sv-SE');
+    const clean=d=>{const o={};['statuses','customers','suppliers','orders','transactions'].forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k]:[]);if(!o.statuses.length)o.statuses=[...DEFAULT_STATUSES];return o;};
+    const hasData=d=>['customers','suppliers','orders','transactions'].some(k=>d[k]&&d[k].length);
+    const getHist=()=>{try{return JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch(e){return []}};
+    function snapshot(raw){
+      if(!raw)return; const l=getHist(); if(l[0]&&l[0].raw===raw)return;
+      l.unshift({time:Date.now(),raw}); l.length=Math.min(l.length,30);
+      while(l.length){try{localStorage.setItem(HIST_KEY,JSON.stringify(l));return}catch(e){l.pop()}}
+    }
+    function api(params={}){const u=new URL(getSheetsUrl());Object.entries({...params,key:sessionStorage.getItem('ktavim_code')||''}).forEach(([k,v])=>u.searchParams.set(k,v));return u.toString();}
+    function adopt(data,rev){
+      snapshot(localStorage.getItem(STORAGE_KEY));
+      state=clean(data); localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      localStorage.setItem(REV_KEY,rev); localStorage.removeItem(DIRTY_KEY); refreshAll();
+    }
 
     function init() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          state = {
-            statuses: parsed.statuses && parsed.statuses.length ? parsed.statuses : [...DEFAULT_STATUSES],
-            customers: parsed.customers || [],
-            suppliers: parsed.suppliers || [],
-            orders: parsed.orders || [],
-            transactions: parsed.transactions || []
-          };
-        } catch (e) { console.error(e); }
-      } else {
-        seedDemoData();
+        try { state = clean(JSON.parse(saved)); }
+        catch (e) { localStorage.setItem(STORAGE_KEY+'_broken_'+Date.now(), saved); alert('הנתונים השמורים בדפדפן פגומים. נשמר מהם עותק. שחזר מהגיליון או מגיבוי.'); }
       }
-
-      loadLocalVersions();
       updateSheetsBadge();
       refreshAll();
+      startSync();
+      window.addEventListener('online', startSync);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) startSync(); });
     }
 
-    function seedDemoData() {
-      state.suppliers = [
-        { id: 'SUP-1', name: 'מכון הקלדה "אותיות"', category: 'הקלדה', contactPerson: 'משה', phone: '050-1112233', paymentTerms: 'שוטף + 30', notes: '' },
-        { id: 'SUP-2', name: 'סטודיו "ספר תורה" לעימוד', category: 'עימוד ועיצוב כריכה', contactPerson: 'אברהם', phone: '052-4445566', paymentTerms: '50% מקדמה', notes: '' }
-      ];
-      state.customers = [
-        { id: 'CUST-1', name: 'הרב יעקב פרידמן', phone: '052-7619204', email: '', city: 'בני ברק, רבי עקיבא 88', status: 'עבודה בתהליך הקלדה', notes: 'ספר חידושים על הש"ס' }
-      ];
-      state.orders = [
-        { id: 'ORD-1', customerId: 'CUST-1', productName: 'הקלדה ועריכה ראשונית', supplierId: 'SUP-1', status: 'עבודה בתהליך הקלדה', price: 4500, cost: 1800, paymentStatus: 'שולם חלקית', paidAmount: 2000, paymentMethod: 'העברה בנקאית', date: new Date().toISOString().slice(0,10), notes: '' }
-      ];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
 
-    function saveState(autoSync = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveState() {
+      snapshot(localStorage.getItem(STORAGE_KEY));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { alert('השמירה בדפדפן נכשלה! ייצא גיבוי עכשיו.'); }
+      localStorage.setItem(DIRTY_KEY, '1');
       refreshAll();
-      if (autoSync && getSheetsUrl()) {
-        pushToSheets(true);
-      }
+      if (getSheetsUrl()) synced ? pushToSheets(true) : startSync();
     }
 
-    // --- VERSION HISTORY (שמירת גרסאות קודמות ללא דריסה) ---
-    function loadLocalVersions() {
-      try {
-        versionHistory = JSON.parse(localStorage.getItem(VERSIONS_KEY) || '[]');
-      } catch (e) {
-        versionHistory = [];
-      }
-      updateVersionsBadge();
-    }
-
-    function saveLocalVersions() {
-      // שומר עד 40 גרסאות אחרונות בדפדפן
-      if (versionHistory.length > 40) {
-        versionHistory = versionHistory.slice(0, 40);
-      }
-      localStorage.setItem(VERSIONS_KEY, JSON.stringify(versionHistory));
-      updateVersionsBadge();
-    }
-
-    function updateVersionsBadge() {
-      const el = document.getElementById('versionsCountBadge');
-      if (el) el.textContent = versionHistory.length;
-    }
-
-    function addVersionSnapshot(snapshotData, label, source = 'מקומי') {
-      if (!snapshotData || typeof snapshotData !== 'object') return;
-      const serialized = JSON.stringify(snapshotData);
-      // מניעת כפילות זהה לחלוטין לגרסה האחרונה
-      if (versionHistory.length > 0 && JSON.stringify(versionHistory[0].data) === serialized) {
-        return;
-      }
-      const entry = {
-        id: 'VER-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        timestamp: new Date().toLocaleString('he-IL'),
-        label: label || 'גיבוי אוטומטי לפני סנכרון',
-        source: source,
-        summary: `${(snapshotData.customers || []).length} לקוחות, ${(snapshotData.orders || []).length} עבודות, ${(snapshotData.suppliers || []).length} ספקים`,
-        data: JSON.parse(serialized)
-      };
-      versionHistory.unshift(entry);
-      saveLocalVersions();
-    }
-
-    function createManualSnapshot() {
-      addVersionSnapshot(state, 'נקודת שחזור ידנית', 'שמירה ידנית');
-      renderVersionsList();
-    }
-
-    function openVersionsModal() {
-      renderVersionsList();
-      document.getElementById('versionsModal').classList.remove('hidden');
-      if (getSheetsUrl()) {
-        loadCloudVersions(true);
-      }
-    }
-
-    async function loadCloudVersions(silent = false) {
-      const url = getSheetsUrl();
-      if (!url) {
-        if (!silent) alert('חבר קודם את כתובת ה-Google Sheets כדי לטעון גרסאות מהענן.');
-        return;
-      }
-      const btn = document.getElementById('refreshCloudVersionsBtn');
-      if (btn) btn.textContent = 'טוען...';
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json.status === 'ok') {
-          let added = 0;
-          if (json.data) {
-            addVersionSnapshot(json.data, 'גרסה נוכחית בענן (Google Sheets)', 'Google Sheets');
-            added++;
-          }
-          if (Array.isArray(json.versions)) {
-            json.versions.forEach(v => {
-              if (v && v.data) {
-                const exists = versionHistory.some(x => x.timestamp === v.timestamp && x.source === 'Google Sheets');
-                if (!exists) {
-                  versionHistory.push({
-                    id: v.id || ('CLOUD-' + Math.random()),
-                    timestamp: v.timestamp || '',
-                    label: v.label || 'גרסת ענן קודמת',
-                    source: 'Google Sheets',
-                    summary: `${(v.data.customers || []).length} לקוחות, ${(v.data.orders || []).length} עבודות, ${(v.data.suppliers || []).length} ספקים`,
-                    data: v.data
-                  });
-                  added++;
-                }
-              }
-            });
-          }
-          saveLocalVersions();
-          renderVersionsList();
-        }
-      } catch (e) {
-        console.error(e);
-        if (!silent) alert('שגיאה בטעינת גרסאות מ-Google Sheets.');
-      } finally {
-        if (btn) btn.textContent = '↻ טען גרסאות מ-Sheets';
-      }
-    }
-
-    function renderVersionsList() {
-      const container = document.getElementById('versionsListContainer');
-      if (!versionHistory.length) {
-        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">עדיין לא נשמרו גרסאות קודמות. בכל סנכרון מול Sheets תישמר כאן אוטומטית הגרסה הקודמת.</div>`;
-        return;
-      }
-
-      container.innerHTML = versionHistory.map((v, idx) => `
-        <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 hover:border-amber-400 transition">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${v.source === 'Google Sheets' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
-                ${escapeHtml(v.source)}
-              </span>
-              <span class="font-bold text-slate-800 text-sm">${escapeHtml(v.label)}</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">תאריך ושעה: <strong>${escapeHtml(v.timestamp)}</strong> • ${escapeHtml(v.summary)}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="restoreVersion(${idx})" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm">
-              ↺ שחזר גרסה זו
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function restoreVersion(idx) {
-      const ver = versionHistory[idx];
-      if (!ver || !ver.data) return;
-      if (!confirm(`לשחזר את הגרסה מתאריך ${ver.timestamp} (${ver.summary})?
-המצב הנוכחי יישמר קודם כגרסה נפרדת כדי שלא יאבד.`)) return;
-
-      // שומר את המצב הנוכחי לפני השחזור
-      addVersionSnapshot(state, 'גיבוי אוטומטי לפני שחזור גרסה', 'מקומי');
-
-      state = {
-        statuses: ver.data.statuses && ver.data.statuses.length ? [...ver.data.statuses] : [...DEFAULT_STATUSES],
-        customers: JSON.parse(JSON.stringify(ver.data.customers || [])),
-        suppliers: JSON.parse(JSON.stringify(ver.data.suppliers || [])),
-        orders: JSON.parse(JSON.stringify(ver.data.orders || [])),
-        transactions: JSON.parse(JSON.stringify(ver.data.transactions || []))
-      };
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      refreshAll();
-      closeModal('versionsModal');
-
-      if (getSheetsUrl()) {
-        pushToSheets(false);
-      } else {
-        alert('הגרסה שוחזרה בהצלחה!');
-      }
-    }
-
-    // --- GOOGLE SHEETS SYNC (ללא דריסת גרסאות קודמות) ---
+    // --- GOOGLE SHEETS SYNC ---
     function getSheetsUrl() {
       return (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
     }
@@ -794,129 +623,106 @@
       document.getElementById('sheetsUrlInput').value = getSheetsUrl();
       const info = document.getElementById('sheetsLastSyncInfo');
       info.textContent = getSheetsUrl()
-        ? 'מחובר לכתובת שהוזנה. כל סנכרון שומר אוטומטית את הגרסה הקודמת בהיסטוריית הגרסאות.'
+        ? 'מחובר לכתובת שהוזנה. לחץ "שמור וסנכרן עכשיו" לשליחת הנתונים לגיליון.'
         : 'סטטוס: טרם חובר לגיליון.';
       document.getElementById('sheetsModal').classList.remove('hidden');
     }
 
     async function saveSheetsConnection() {
       const url = document.getElementById('sheetsUrlInput').value.trim();
-      if (!url) {
-        localStorage.removeItem(SHEETS_URL_KEY);
-        updateSheetsBadge();
-        closeModal('sheetsModal');
-        return;
-      }
-      if (!url.includes('script.google.com')) {
-        alert('נא להדביק כתובת תקינה של Google Apps Script (מתחילה ב-https://script.google.com/...)');
-        return;
-      }
-      localStorage.setItem(SHEETS_URL_KEY, url);
-      closeModal('sheetsModal');
-      await pushToSheets(false);
+      if (url && !url.startsWith('https://script.google.com/')) return alert('כתובת לא תקינה');
+      if (url !== getSheetsUrl()) { localStorage.removeItem(REV_KEY); synced = false; }
+      url ? localStorage.setItem(SHEETS_URL_KEY, url) : localStorage.removeItem(SHEETS_URL_KEY);
+      closeModal('sheetsModal'); updateSheetsBadge();
+      await startSync();
     }
 
-    async function syncNow() {
-      await pushToSheets(false);
+    async function syncNow() { await startSync(); }
+
+    let starting = false;
+    async function startSync() {
+      if (!getSheetsUrl() || starting || pushing) return;
+      starting = true; synced = false; updateSheetsBadge('syncing');
+      let push = false;
+      try {
+        const j = await (await fetch(api())).json();
+        if (j.status !== 'ok') throw new Error(j.message);
+        if (j.rev === undefined) { updateSheetsBadge('error', 'יש לעדכן את הסקריפט בגיליון'); return; }
+        const known = localStorage.getItem(REV_KEY), dirty = localStorage.getItem(DIRTY_KEY);
+        synced = true;
+        if (!j.data) { localStorage.setItem(REV_KEY, j.rev); push = hasData(state); }
+        else if (String(j.rev) === known) push = !!dirty;
+        else if (!hasData(state) || (known !== null && !dirty)) adopt(j.data, j.rev);
+        else if (confirm('הנתונים בגיליון שונים מאלה שבמחשב זה.\n\nאישור: לטעון את הגיליון (עותק מקומי יישמר בהיסטוריה)\nביטול: להעלות את נתוני המחשב (הגרסה שבגיליון תישמר בהיסטוריה)')) adopt(j.data, j.rev);
+        else { localStorage.setItem(REV_KEY, j.rev); push = true; }
+        updateSheetsBadge('ok');
+      } catch (e) { updateSheetsBadge('error', 'אין חיבור, נשמר מקומית'); }
+      finally { starting = false; }
+      if (push) await pushToSheets(true);
     }
 
     async function pushToSheets(silent = false) {
-      const url = getSheetsUrl();
-      if (!url) return;
-      updateSheetsBadge('syncing');
-
+      if (!getSheetsUrl() || !synced || pushing) return;
+      pushing = true; updateSheetsBadge('syncing');
+      const body = JSON.stringify(state);
+      let again = false, conflict = false;
       try {
-        // שלב 1: משיכת הגרסה הקיימת כרגע ב-Sheets ושמירתה בהיסטוריית הגרסאות לפני כל עדכון!
-        try {
-          const checkRes = await fetch(url);
-          const checkJson = await checkRes.json();
-          if (checkJson.status === 'ok' && checkJson.data) {
-            const remoteHasData = (checkJson.data.customers || []).length > 0 || (checkJson.data.orders || []).length > 0 || (checkJson.data.suppliers || []).length > 0;
-            if (remoteHasData) {
-              addVersionSnapshot(checkJson.data, 'גרסת Sheets קודמת (לפני סנכרון)', 'Google Sheets');
-            }
-
-            // הגנה חכמה בסנכרון ידני: אם בגיליון יש נתונים ובדפדפן הנוכחי אין כמעט כלום, שואלים לפני דריסה
-            const localIsEmpty = state.customers.length === 0 && state.orders.length === 0;
-            if (!silent && remoteHasData && localIsEmpty) {
-              const proceed = confirm('שים לב: בגיליון Google Sheets קיימים נתונים, ואילו בדפדפן הזה אין נתונים.
-הגרסה שבגיליון נשמרה אוטומטית תחת "גרסאות קודמות".
-
-לחץ "אישור" כדי להמשיך בסנכרון, או "ביטול" כדי למשוך קודם את הנתונים מהגיליון.');
-              if (!proceed) {
-                updateSheetsBadge('ok', 'בוטל (נשמר בגרסאות)');
-                return;
-              }
-            }
-          }
-        } catch (preErr) {
-          console.warn('Could not pre-fetch remote snapshot:', preErr);
-        }
-
-        // שמירת גיבוי של המצב המקומי הנוכחי בהיסטוריית הגרסאות
-        addVersionSnapshot(state, 'גרסה מקומית בזמן סנכרון', 'מקומי');
-
-        // שלב 2: שליחת העדכון ל-Sheets (כולל בקשה לשרת לשמור היסטוריית גרסאות)
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            data: state,
-            preserveHistory: true,
-            syncTimestamp: new Date().toLocaleString('he-IL')
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'ok') {
-          const timeStr = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-          updateSheetsBadge('ok', `סונכרן ב-${timeStr} ✓`);
-          document.getElementById('sheetsLastSyncInfo').textContent = `סונכרן בהצלחה בשעה ${timeStr} (הגרסה הקודמת נשמרה בגרסאות)`;
-        } else {
-          throw new Error(json.message || 'Unknown error');
-        }
-      } catch (err) {
-        console.error('Sheets sync error:', err);
-        updateSheetsBadge('error', 'שגיאת סנכרון');
-        if (!silent) {
-          alert('לא הצלחנו להתחבר ל-Google Sheets. ודא שבפריסה ב-Apps Script בחרת "Who has access: Anyone" והעתקת את כתובת ה-/exec המלאה.');
-        }
-      }
+        const res = await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ data: JSON.parse(body), baseRev: Number(localStorage.getItem(REV_KEY)) }) });
+        const j = await res.json();
+        if (j.status === 'conflict') conflict = true;
+        else if (j.status === 'ok') {
+          localStorage.setItem(REV_KEY, j.rev);
+          again = JSON.stringify(state) !== body;
+          if (!again) localStorage.removeItem(DIRTY_KEY);
+          updateSheetsBadge('ok', 'סונכרן ✓');
+        } else throw new Error(j.message);
+      } catch (e) { updateSheetsBadge('error', 'לא סונכרן, נשמר מקומית'); if (!silent) alert('הסנכרון נכשל'); }
+      finally { pushing = false; }
+      if (conflict) await startSync(); else if (again) await pushToSheets(silent);
     }
 
     async function pullFromSheets() {
       const url = document.getElementById('sheetsUrlInput').value.trim() || getSheetsUrl();
-      if (!url) {
-        alert('הדבק קודם את כתובת ה-Web App URL.');
-        return;
-      }
+      if (!url || !confirm('להחליף את הנתונים במחשב בנתוני הגיליון?')) return;
       localStorage.setItem(SHEETS_URL_KEY, url);
-      updateSheetsBadge('syncing');
       try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json.status === 'ok' && json.data) {
-          // שומר את המצב המקומי הקודם בגרסאות לפני הטעינה
-          addVersionSnapshot(state, 'גרסה מקומית לפני משיכה מ-Sheets', 'מקומי');
+        const j = await (await fetch(api())).json();
+        if (j.status !== 'ok' || !j.data || !hasData(clean(j.data))) return alert('אין נתונים בגיליון. לא שונה דבר.');
+        adopt(j.data, j.rev ?? 0); synced = j.rev !== undefined; closeModal('sheetsModal');
+      } catch (e) { alert('המשיכה נכשלה. לא שונה דבר.'); }
+    }
 
-          state = {
-            statuses: json.data.statuses && json.data.statuses.length ? json.data.statuses : [...DEFAULT_STATUSES],
-            customers: json.data.customers || [],
-            suppliers: json.data.suppliers || [],
-            orders: json.data.orders || [],
-            transactions: json.data.transactions || []
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          refreshAll();
-          updateSheetsBadge('ok', 'נתונים נטענו מ-Sheets ✓');
-          closeModal('sheetsModal');
-        } else {
-          updateSheetsBadge('ok', 'מחובר (הגיליון ריק)');
-          alert('החיבור תקין, אך עדיין אין נתונים שמורים בגיליון. לחץ "שמור וסנכרן עכשיו" כדי להעלות את הנתונים מהאתר לגיליון.');
-        }
-      } catch (err) {
-        updateSheetsBadge('error', 'שגיאה במשיכה');
-        alert('שגיאה במשיכת הנתונים מ-Google Sheets. בדוק את כתובת ה-URL והרשאות הגישה (Anyone).');
-      }
+    let serverVersions = [];
+    async function openVersions() {
+      const list = document.getElementById('versionsList');
+      const row = (label, call) => `<li class="py-2 flex justify-between gap-2"><span>${escapeHtml(label)}</span><button onclick="${call}" class="text-indigo-700 font-bold">שחזר</button></li>`;
+      const fmt = t => new Date(t).toLocaleString('he-IL');
+      const local = getHist().map((v, i) => row('מחשב זה: ' + fmt(v.time), `restoreLocal(${i})`)).join('');
+      list.innerHTML = local || '<li>אין עדיין גרסאות</li>';
+      document.getElementById('versionsModal').classList.remove('hidden');
+      if (!getSheetsUrl()) return;
+      try {
+        const j = await (await fetch(api({ action: 'versions' }))).json();
+        serverVersions = j.versions || [];
+        list.innerHTML = serverVersions.map(v => row('גיליון: ' + fmt(v.time) + ' | לקוחות: ' + v.customers, `restoreServer(${Number(v.rev)})`)).join('') + local;
+      } catch (e) {}
+    }
+    function applyRestore(data) {
+      if (!confirm('לשחזר את הגרסה הזו?')) return;
+      state = clean(data); saveState(); closeModal('versionsModal'); closeModal('customerDetailModal');
+    }
+    function restoreLocal(i) { applyRestore(JSON.parse(getHist()[i].raw)); }
+    async function restoreServer(rev) {
+      try { const j = await (await fetch(api({ action: 'version', rev }))).json(); if (!j.data) throw 0; applyRestore(j.data); }
+      catch (e) { alert('לא הצלחנו לטעון את הגרסה'); }
+    }
+    function deleteCustomer() {
+      const n = state.orders.filter(o => o.customerId === selectedCustomerId).length;
+      if (!confirm(`למחוק את הלקוח ואת ${n} העבודות שלו? (אפשר לשחזר מההיסטוריה)`)) return;
+      state.orders = state.orders.filter(o => o.customerId !== selectedCustomerId);
+      state.customers = state.customers.filter(c => c.id !== selectedCustomerId);
+      closeModal('customerDetailModal'); saveState();
     }
 
     // --- RENDERING & UI ---
@@ -939,7 +745,7 @@
 
       const totalIncome = ordersPaid + manualInc;
       const totalExpense = ordersCost + manualExp;
-      const pending = Math.max(0, ordersTotal - ordersPaid);
+      const pending = state.orders.reduce((s, o) => s + Math.max(0, (Number(o.price) || 0) - (Number(o.paidAmount) || 0)), 0);
       const activeOrders = state.orders.filter(o => o.status !== 'הושלם ונמסר').length;
 
       document.getElementById('kpiIncome').textContent = `₪${totalIncome.toLocaleString()}`;
@@ -1084,6 +890,7 @@
       const paid = orders.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
       const balance = Math.max(0, total - paid);
 
+      document.getElementById('detailCustExtra').textContent = [c.email, c.notes].filter(Boolean).join('\n');
       document.getElementById('detailCustSummary').innerHTML = `
         <div><p class="text-xs text-slate-500">סך הזמנות</p><p class="text-lg font-extrabold text-slate-900">₪${total.toLocaleString()}</p></div>
         <div><p class="text-xs text-slate-500">שולם בפועל</p><p class="text-lg font-extrabold text-emerald-600">₪${paid.toLocaleString()}</p></div>
@@ -1182,13 +989,13 @@
             manual: false
           });
         }
-        if ((Number(o.cost) || 0) > 0 && o.supplierId) {
+        if ((Number(o.cost) || 0) > 0) {
           rows.push({
             id: 'AUTO-OUT-' + o.id,
             date: o.date || '',
             type: 'expense',
             category: o.productName,
-            party: sup ? sup.name : 'ספק',
+            party: sup ? sup.name : 'ללא ספק',
             method: '-',
             source: 'אוטומטי (עלות ספק)',
             amount: Number(o.cost) || 0,
@@ -1321,7 +1128,7 @@
       document.getElementById('orderPaymentStatus').value = o ? (o.paymentStatus || 'לא שולם') : 'לא שולם';
       document.getElementById('orderPaidAmount').value = o ? (o.paidAmount || 0) : 0;
       document.getElementById('orderPaymentMethod').value = o ? (o.paymentMethod || '') : '';
-      document.getElementById('orderDate').value = o ? (o.date || '') : new Date().toISOString().slice(0, 10);
+      document.getElementById('orderDate').value = o ? (o.date || '') : today();
       document.getElementById('orderNotes').value = o ? (o.notes || '') : '';
       document.getElementById('orderFormModal').classList.remove('hidden');
     }
@@ -1403,13 +1210,14 @@
     }
 
     function deleteSupplier(id) {
-      if (!confirm('למחוק ספק זה?')) return;
+      if (!confirm('למחוק ספק זה? העבודות והעלויות יישארו, ללא שיוך לספק.')) return;
+      state.orders.forEach(o => { if (o.supplierId === id) o.supplierId = ''; });
       state.suppliers = state.suppliers.filter(x => x.id !== id);
       saveState();
     }
 
     function openTransactionModal() {
-      document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('txDate').value = today();
       document.getElementById('txAmount').value = '';
       document.getElementById('txCategory').value = '';
       document.getElementById('txPartyName').value = '';
@@ -1465,6 +1273,7 @@
 
     function removeStatus(idx) {
       if (state.statuses.length <= 1) return;
+      if ([...state.customers, ...state.orders].some(x => x.status === state.statuses[idx])) return alert('הסטטוס בשימוש. שנה קודם את הרשומות המשויכות אליו.');
       state.statuses.splice(idx, 1);
       renderStatusesList();
       saveState();
@@ -1474,7 +1283,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `ktavim-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `ktavim-backup-${today()}.json`;
       a.click();
     }
 
@@ -1485,15 +1294,15 @@
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed.customers) {
-            addVersionSnapshot(state, 'גיבוי לפני שחזור מקובץ JSON', 'מקומי');
-            state = parsed;
+          if (Array.isArray(parsed.customers) && confirm('להחליף את כל הנתונים בקובץ הגיבוי?')) {
+            state = clean(parsed);
             saveState();
             alert('הגיבוי שוחזר בהצלחה!');
           }
         } catch (err) { alert('קובץ גיבוי לא תקין.'); }
       };
       reader.readAsText(file);
+      e.target.value = '';
     }
 
     function closeModal(id) {
@@ -1505,11 +1314,26 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    init();
+    const HASH_KEY='ktavim_code_hash';
+    async function hash(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ktavim:'+t));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('');}
+    function enter(){document.getElementById('gate').style.display='none';init();}
+    async function login(e){
+      e.preventDefault();
+      const msg=document.getElementById('gateMsg'), code=document.getElementById('gateCode').value;
+      const url=getSheetsUrl()||document.getElementById('gateUrl').value.trim();
+      if(!url.startsWith('https://script.google.com/'))return msg.textContent='הזן את כתובת הסקריפט';
+      msg.textContent='בודק...';
+      const u=new URL(url); u.searchParams.set('key',code); u.searchParams.set('action','versions');
+      let j=null; try{j=await (await fetch(u)).json();}catch(err){}
+      if(j){
+        if(!j.auth){localStorage.removeItem(HASH_KEY);return msg.textContent=j.message==='unauthorized'?'קוד שגוי':'יש לעדכן ולפרוס מחדש את הסקריפט';}
+        localStorage.setItem(HASH_KEY,await hash(code));
+      } else if(await hash(code)!==localStorage.getItem(HASH_KEY)) return msg.textContent='אין חיבור או שהקוד שגוי';
+      localStorage.setItem(SHEETS_URL_KEY,url); sessionStorage.setItem('ktavim_code',code); enter();
+    }
+    function logout(){sessionStorage.removeItem('ktavim_code');location.reload();}
+    if(getSheetsUrl())document.getElementById('gateUrl').style.display='none';
+    if(getSheetsUrl()&&sessionStorage.getItem('ktavim_code'))enter();
   </script>
 </body>
 </html>
-
-<!-- Injection By NetFree -->
-<script src="//netfree.link/injection-script/go-payment.js" type="text/javascript" async ></script>
-<script src="//netfree.link/injection-script/popup-card-init.js" type="text/javascript" async ></script>
