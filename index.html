@@ -96,6 +96,37 @@
   .proj summary{list-style:none}.proj summary::-webkit-details-marker{display:none}
     .proj-arrow{display:inline-block;font-size:10px;transition:transform .3s}.proj[open] .proj-arrow{transform:rotate(-90deg)}
     .proj[open]>div{animation:rise .35s ease both}
+  /* settings tab */
+    .settings-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:12px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,#262261,#6d28d9);box-shadow:0 6px 16px -6px rgba(38,34,97,.7);transition:transform .2s,box-shadow .2s}
+    .settings-tab:hover{transform:translateY(-2px);box-shadow:0 10px 20px -6px rgba(109,40,217,.7)}
+    .settings-tab .gear{display:inline-flex;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+    .settings-tab:hover .gear{transform:rotate(180deg)}
+    .settings-tab[aria-expanded=true] .gear{transform:rotate(360deg)}
+    .settings-panel{position:absolute;top:calc(100% + 12px);left:0;width:290px;padding:12px;border-radius:20px;background:#fff;box-shadow:0 24px 50px -16px rgba(38,34,97,.55);display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:60;transform-origin:top left;animation:pop .22s ease}
+    .settings-panel.hidden{display:none}
+    .set-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;font-size:12px;font-weight:600;color:#262261;background:linear-gradient(135deg,#f1efff,#fdeefb);transition:transform .2s,box-shadow .2s}
+    .set-item i{font-style:normal;font-size:22px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+    .set-item:hover{transform:translateY(-3px);box-shadow:0 10px 18px -10px rgba(124,58,237,.7)}
+    .set-item:hover i{transform:rotate(360deg) scale(1.2)}
+    .set-out{background:linear-gradient(135deg,#ffe4e6,#fff1f2);color:#be123c}
+    .set-item.hidden{display:none}.set-sync{background:linear-gradient(135deg,#d1fae5,#ecfdf5);color:#047857}
+    /* big main tabs */
+    #mainTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0;background:none;border:0;box-shadow:none}
+    #mainTabs [id^=tab-]{position:relative;overflow:hidden;flex-direction:column;gap:6px;padding:22px 10px 18px;border-radius:22px;font-size:1.25rem!important;font-weight:800!important;color:#fff!important;min-height:112px;box-shadow:0 14px 26px -14px rgba(0,0,0,.5);opacity:.72;filter:saturate(.8);transform:scale(.97);transition:all .35s cubic-bezier(.3,1.4,.5,1)}
+    #mainTabs [id^=tab-]:hover{opacity:1;filter:none;transform:translateY(-6px) scale(1.02) rotate(-.4deg);box-shadow:0 22px 34px -14px rgba(0,0,0,.55)}
+    #mainTabs [id^=tab-].bg-indigo-600{opacity:1;filter:none;transform:translateY(-4px) scale(1.03);outline:4px solid rgba(255,255,255,.9);box-shadow:0 0 0 7px rgba(168,85,247,.25),0 22px 36px -14px rgba(0,0,0,.6);background-size:240% 240%!important;animation:flow 6s ease infinite}
+    @keyframes flow{50%{background-position:100% 50%}}
+    #tab-customers,#tab-customers.bg-indigo-600{background:linear-gradient(135deg,#7c3aed,#db2777,#7c3aed)!important}
+    #tab-suppliers,#tab-suppliers.bg-indigo-600{background:linear-gradient(135deg,#0891b2,#2563eb,#0891b2)!important}
+    #tab-transactions,#tab-transactions.bg-indigo-600{background:linear-gradient(135deg,#f59e0b,#ea580c,#f59e0b)!important}
+    #mainTabs [id^=tab-]::before{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .8s}
+    #mainTabs [id^=tab-]:hover::before{left:130%}
+    #mainTabs [id^=tab-]::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16);right:-30px;top:-40px;transition:transform .6s}
+    #mainTabs [id^=tab-]:hover::after{transform:scale(1.7)}
+    #mainTabs .tab-ico{width:54px;height:54px;border-radius:18px;background:rgba(255,255,255,.22);align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+    #mainTabs .tab-ico svg{width:30px;height:30px}
+    [id^=badge-]{position:absolute;top:10px;left:12px;font-size:12px;padding:2px 10px!important;border-radius:99px!important;background:rgba(255,255,255,.28)!important;font-weight:700;margin:0!important}
+    @media(max-width:560px){#mainTabs{gap:8px}#mainTabs [id^=tab-]{font-size:.95rem!important;min-height:92px;padding:14px 4px}#mainTabs .tab-ico{width:42px;height:42px}.settings-panel{width:250px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -128,26 +159,12 @@
           <span id="sheetsStatusText">חיבור ל-Sheets</span>
         </button>
 
-        <button onclick="syncNow()" id="manualSyncBtn" title="סנכרן עכשיו מול Google Sheets" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
-          <span>↻ סנכרן</span>
-        </button>
+        
 
-        <button onclick="openStatusesModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-          <span>◈ ניהול סטטוסים</span>
-        </button>
-
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300">יציאה</button>
-
-        <button onclick="openVersions()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">⟲ היסטוריית גרסאות</button>
-
-        <button onclick="exportJSON()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-          <span>↓ ייצוא גיבוי</span>
-        </button>
-
-        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-          <span>↑ שחזור</span>
-          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-        </label>
+        <div id="settingsWrap" class="relative">
+          <button id="settingsBtn" onclick="toggleSettings(event)" class="settings-tab" aria-expanded="false"><span class="gear"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span>הגדרות</span></button>
+          <div id="settingsPanel" class="settings-panel hidden"><button onclick="syncNow();closeSettings()" id="manualSyncBtn" title="סנכרן עכשיו מול Google Sheets" class="hidden set-item set-sync"><i>↻</i><span>סנכרן עכשיו</span></button><button onclick="openProductsModal();closeSettings()" class="set-item"><i>✎</i><span>ניהול רשימת מוצרים</span></button><button onclick="openStatusesModal();closeSettings()" class="set-item"><i>◈</i><span>ניהול סטטוסים</span></button><button onclick="openVersions();closeSettings()" class="set-item"><i>⟲</i><span>היסטוריית גרסאות</span></button><button onclick="exportJSON();closeSettings()" class="set-item"><i>↓</i><span>ייצוא גיבוי</span></button><label class="set-item cursor-pointer"><i>↑</i><span>שחזור מקובץ</span><input type="file" accept=".json" onchange="importJSON(event);closeSettings()" class="hidden" /></label><button onclick="logout()" class="set-item set-out"><i>⏻</i><span>יציאה</span></button></div>
+        </div>
       </div>
     </div>
   </header>
@@ -195,7 +212,7 @@
     </section>
 
     <!-- Navigation Tabs -->
-    <div class="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
+    <div id="mainTabs">
       <button onclick="switchTab('customers')" id="tab-customers" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
         <span class="tab-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.7 0 4.5 1.8 4.5 4.5"/></svg></span> כרטסת לקוחות <span id="badge-customers" class="mr-1.5 text-xs bg-white/20 px-1.5 py-0.5 rounded-full">0</span>
       </button>
@@ -405,8 +422,8 @@
           <datalist id="projectList"></datalist>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות (למשל: עימוד, הדפסה, עריכה לשונית) *</label>
-          <input type="text" id="orderProductName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">שם מוצר / שירות *</label>
+          <select id="orderProductName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -590,6 +607,21 @@
     </div>
   </div>
 
+  <div id="productsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold">רשימת מוצרים ושירותים</h2>
+        <button onclick="closeModal('productsModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <div class="flex gap-2">
+        <input type="text" id="newProductInput" onkeydown="if(event.key==='Enter')addProduct()" placeholder="מוצר או שירות חדש..." class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        <button onclick="addProduct()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-bold rounded-lg">הוסף</button>
+      </div>
+      <ul id="productsList" class="divide-y divide-slate-100 max-h-72 overflow-y-auto text-sm"></ul>
+      <p class="text-xs text-slate-500">הסרה מהרשימה לא משנה עבודות שכבר נוצרו.</p>
+    </div>
+  </div>
+
   <div id="versionsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
       <div class="flex justify-between"><h2 class="text-lg font-bold">היסטוריית גרסאות</h2><button onclick="closeModal('versionsModal')" class="text-xl">&times;</button></div>
@@ -627,6 +659,7 @@
     const STORAGE_KEY = 'ktavim_crm_state_v2';
     const SHEETS_URL_KEY = 'ktavim_sheets_webapp_url';
 
+    const DEFAULT_PRODUCTS = ['הקלדה','עריכה בסיסית','עריכה יסודית','הגהה','עימוד','עיצוב כריכה לגלופות','עיצוב כריכה רכה','עיצוב שערים','הדפסה','הפצה'];
     const DEFAULT_STATUSES = [
       'לקוח ממתין להצעת מחיר',
       'עבודה בתהליך הקלדה',
@@ -638,6 +671,7 @@
 
     let state = {
       statuses: [...DEFAULT_STATUSES],
+      productTypes: [...DEFAULT_PRODUCTS],
       customers: [],
       suppliers: [],
       orders: [],
@@ -649,7 +683,7 @@
     const REV_KEY='ktavim_rev', DIRTY_KEY='ktavim_dirty', HIST_KEY='ktavim_history';
     let synced=false, pushing=false;
     const today=()=>new Date().toLocaleDateString('sv-SE');
-    const clean=d=>{const o={};['statuses','customers','suppliers','orders','transactions'].forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k]:[]);if(!o.statuses.length)o.statuses=[...DEFAULT_STATUSES];return o;};
+    const clean=d=>{const o={};['statuses','customers','suppliers','orders','transactions'].forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k]:[]);if(!o.statuses.length)o.statuses=[...DEFAULT_STATUSES];o.productTypes=Array.isArray(d&&d.productTypes)&&d.productTypes.length?d.productTypes:[...DEFAULT_PRODUCTS];return o;};
     const hasData=d=>['customers','suppliers','orders','transactions'].some(k=>d[k]&&d[k].length);
     const getHist=()=>{try{return JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch(e){return []}};
     function snapshot(raw){
@@ -1241,7 +1275,12 @@
       document.getElementById('orderFormTitle').textContent = orderId ? 'עריכת עבודה / מוצר' : 'הוספת עבודה / מוצר';
       const o = orderId ? state.orders.find(x => x.id === orderId) : null;
       document.getElementById('orderId').value = o ? o.id : '';
-      document.getElementById('orderProductName').value = o ? o.productName : '';
+      {
+        const sel = document.getElementById('orderProductName'), cur = o ? o.productName : '';
+        const list = state.productTypes.includes(cur) || !cur ? state.productTypes : [...state.productTypes, cur];
+        sel.innerHTML = '<option value="">בחר מוצר / שירות...</option>' + list.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        sel.value = cur;
+      }
       document.getElementById('orderProject').value = o ? (o.project || '') : project;
       document.getElementById('projectList').innerHTML = [...new Set(state.orders.filter(x => x.customerId === selectedCustomerId && x.project).map(x => x.project))].map(p => `<option value="${escapeHtml(p)}">`).join('');
       document.getElementById('orderSupplierId').value = o ? (o.supplierId || '') : '';
@@ -1385,6 +1424,22 @@
       `).join('');
     }
 
+    function openProductsModal() { renderProducts(); document.getElementById('productsModal').classList.remove('hidden'); }
+    function renderProducts() {
+      document.getElementById('productsList').innerHTML = state.productTypes.map((p, i) => `
+        <li class="py-2 flex items-center justify-between"><span>${escapeHtml(p)}</span>
+        <button onclick="removeProduct(${i})" class="text-xs text-rose-600 hover:underline">הסר</button></li>`).join('');
+    }
+    function addProduct() {
+      const inp = document.getElementById('newProductInput'), v = inp.value.trim();
+      if (!v || state.productTypes.includes(v)) return;
+      state.productTypes.push(v); inp.value = ''; renderProducts(); saveState();
+    }
+    function removeProduct(i) {
+      if (state.productTypes.length <= 1) return;
+      state.productTypes.splice(i, 1); renderProducts(); saveState();
+    }
+
     function addCustomStatus() {
       const inp = document.getElementById('newStatusInput');
       const val = inp.value.trim();
@@ -1460,6 +1515,15 @@
     function logout(){sessionStorage.removeItem('ktavim_code');location.reload();}
     if(getSheetsUrl())document.getElementById('gateUrl').style.display='none';
     if(getSheetsUrl()&&sessionStorage.getItem('ktavim_code'))enter();
+  </script>
+<script>
+    function toggleSettings(e){e.stopPropagation();const p=document.getElementById('settingsPanel'),b=document.getElementById('settingsBtn');const o=p.classList.toggle('hidden');b.setAttribute('aria-expanded',String(!o));}
+    function closeSettings(){document.getElementById('settingsPanel').classList.add('hidden');document.getElementById('settingsBtn').setAttribute('aria-expanded','false');}
+    document.addEventListener('click',e=>{if(!e.target.closest('#settingsWrap'))closeSettings()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+    function updateCounts(){}
+    const _refreshAll=refreshAll; refreshAll=function(){_refreshAll.apply(this,arguments);updateCounts()};
+    updateCounts();
   </script>
 </body>
 </html>
