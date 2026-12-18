@@ -127,6 +127,23 @@
     #mainTabs .tab-ico svg{width:30px;height:30px}
     [id^=badge-]{position:absolute;top:10px;left:12px;font-size:12px;padding:2px 10px!important;border-radius:99px!important;background:rgba(255,255,255,.28)!important;font-weight:700;margin:0!important}
     @media(max-width:560px){#mainTabs{gap:8px}#mainTabs [id^=tab-]{font-size:.95rem!important;min-height:92px;padding:14px 4px}#mainTabs .tab-ico{width:42px;height:42px}.settings-panel{width:250px}}
+  /* project bubbles */
+    .bubble{position:relative;display:block;width:100%;text-align:right;border-radius:18px 18px 18px 4px;padding:9px 13px;color:#fff;font-size:12.5px;line-height:1.45;box-shadow:0 8px 16px -8px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.3,1.6,.5,1);animation:pop .35s ease both}
+    .bubble:hover{transform:translateY(-3px) rotate(-.7deg) scale(1.02)}
+    .bubble b{display:block;font-size:10.5px;opacity:.92;margin-bottom:1px}
+    .bubble span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;font-weight:600}
+    .bubble-lg span{-webkit-line-clamp:unset}
+    .bubble::after{content:"";position:absolute;bottom:-7px;right:16px;border:8px solid transparent;border-top-color:inherit;border-bottom:0}
+    .l0{background:linear-gradient(135deg,#0ea5e9,#6366f1);border-top-color:#6366f1}
+    .l1{background:linear-gradient(135deg,#f59e0b,#f97316);border-top-color:#f97316}
+    .l2{background:linear-gradient(135deg,#f43f5e,#e11d48);border-top-color:#e11d48}
+    .bubble.l2{animation:pop .35s ease both,pulse 2.2s ease-in-out infinite .4s}
+    @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(244,63,94,.22),0 8px 16px -8px rgba(0,0,0,.45)}}
+    .bubble-mini{color:#fff;font-size:11px}
+    .add-bubble{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:linear-gradient(135deg,#ede9fe,#fce7f3);color:#6d28d9;transition:transform .2s}
+    .add-bubble:hover{transform:scale(1.08) rotate(-2deg)}
+    .lvl{flex:1;padding:8px;border-radius:12px;color:#fff;font-weight:700;font-size:13px;opacity:.45;transition:all .2s}
+    .lvl.on{opacity:1;transform:scale(1.06);box-shadow:0 8px 14px -8px rgba(0,0,0,.5)}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -607,6 +624,40 @@
     </div>
   </div>
 
+  <div id="noteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold">💬 בלון פרויקט <span id="noteCustName" class="text-sm font-medium text-slate-500"></span></h2>
+        <button onclick="closeModal('noteModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <input type="hidden" id="noteCust" />
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">פרויקט (ריק = כללי)</label>
+        <input type="text" id="noteProject" list="noteProjList" oninput="loadNoteFor()" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        <datalist id="noteProjList"></datalist>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">מה חשוב לזכור? (יוצג על הלקוח בחוץ)</label>
+        <textarea id="noteText" rows="3" placeholder="למשל: לברר בשבילו הצעת מחיר" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        <div class="flex flex-wrap gap-1.5 mt-1.5">
+          <button type="button" onclick="document.getElementById('noteText').value=this.textContent" class="text-[11px] px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200">לברר הצעת מחיר</button><button type="button" onclick="document.getElementById('noteText').value=this.textContent" class="text-[11px] px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200">לחזור ללקוח</button><button type="button" onclick="document.getElementById('noteText').value=this.textContent" class="text-[11px] px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200">ממתין לחומר מהלקוח</button><button type="button" onclick="document.getElementById('noteText').value=this.textContent" class="text-[11px] px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200">ממתין לאישור</button><button type="button" onclick="document.getElementById('noteText').value=this.textContent" class="text-[11px] px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200">לשלוח הצעה</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">דחיפות</label>
+        <div class="flex gap-2" id="noteLevels">
+          <button type="button" data-l="0" onclick="setNoteLevel(0)" class="lvl l0">רגיל</button>
+          <button type="button" data-l="1" onclick="setNoteLevel(1)" class="lvl l1">חשוב</button>
+          <button type="button" data-l="2" onclick="setNoteLevel(2)" class="lvl l2">דחוף</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveNote()" class="flex-1 py-2 bg-indigo-600 text-white font-bold rounded-lg">שמור</button>
+        <button onclick="clearNote()" class="px-4 py-2 bg-rose-50 text-rose-600 font-semibold rounded-lg">מחק בלון</button>
+      </div>
+    </div>
+  </div>
+
   <div id="productsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -670,6 +721,7 @@
     ];
 
     let state = {
+      projectNotes: [],
       statuses: [...DEFAULT_STATUSES],
       productTypes: [...DEFAULT_PRODUCTS],
       customers: [],
@@ -683,7 +735,7 @@
     const REV_KEY='ktavim_rev', DIRTY_KEY='ktavim_dirty', HIST_KEY='ktavim_history';
     let synced=false, pushing=false;
     const today=()=>new Date().toLocaleDateString('sv-SE');
-    const clean=d=>{const o={};['statuses','customers','suppliers','orders','transactions'].forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k]:[]);if(!o.statuses.length)o.statuses=[...DEFAULT_STATUSES];o.productTypes=Array.isArray(d&&d.productTypes)&&d.productTypes.length?d.productTypes:[...DEFAULT_PRODUCTS];return o;};
+    const clean=d=>{const o={};['statuses','customers','suppliers','orders','transactions','projectNotes'].forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k]:[]);if(!o.statuses.length)o.statuses=[...DEFAULT_STATUSES];o.productTypes=Array.isArray(d&&d.productTypes)&&d.productTypes.length?d.productTypes:[...DEFAULT_PRODUCTS];return o;};
     const hasData=d=>['customers','suppliers','orders','transactions'].some(k=>d[k]&&d[k].length);
     const getHist=()=>{try{return JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch(e){return []}};
     function snapshot(raw){
@@ -863,6 +915,7 @@
       if (!confirm(`למחוק את הלקוח ואת ${n} העבודות שלו? (אפשר לשחזר מההיסטוריה)`)) return;
       state.orders = state.orders.filter(o => o.customerId !== selectedCustomerId);
       state.customers = state.customers.filter(c => c.id !== selectedCustomerId);
+      state.projectNotes = (state.projectNotes || []).filter(n => n.customerId !== selectedCustomerId);
       closeModal('customerDetailModal'); saveState();
     }
 
@@ -956,9 +1009,11 @@
                   </div>
                   <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-sm">${escapeHtml((c.name || '?')[0])}</span>
                 </div>
-                <div class="mt-3">
+                <div class="mt-3 flex flex-wrap items-center gap-2">
                   <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">• ${escapeHtml(c.status || 'פעיל')}</span>
+                  <button onclick="event.stopPropagation();openNoteModal('${c.id}')" class="add-bubble">💬 הוסף בלון</button>
                 </div>
+                ${notesOf(c.id).length ? `<div class="mt-3 space-y-2.5">${notesOf(c.id).map(n => bubbleHtml(c.id, n.project, false)).join('')}</div>` : ''}
               </div>
               <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl text-center border border-slate-100">
                 <div>
@@ -999,7 +1054,7 @@
                 const paid = orders.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
                 return `
                   <tr onclick="openCustomerDetail('${c.id}')" class="hover:bg-indigo-50/40 cursor-pointer">
-                    <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(c.name)}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(c.name)}${notesOf(c.id).map(n => `<div class="text-xs font-medium mt-1 px-2 py-0.5 rounded-full inline-block mr-1 bubble-mini l${n.level || 0}">💬 ${n.project ? escapeHtml(n.project) + ': ' : ''}${escapeHtml(n.text)}</div>`).join('')}</td>
                     <td class="py-3 px-4 text-slate-600">${escapeHtml(c.phone || '-')}</td>
                     <td class="py-3 px-4"><span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(c.status || '')}</span></td>
                     <td class="py-3 px-4">${orders.length}</td>
@@ -1040,7 +1095,7 @@
       `;
 
       const listEl = document.getElementById('detailOrdersList');
-      if (!orders.length) {
+      if (!orders.length && !notesOf(c.id).length) {
         listEl.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">עדיין לא הוגדרו עבודות או מוצרים ללקוח זה.</div>`;
         return;
       }
@@ -1055,6 +1110,7 @@
                 <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">${escapeHtml(o.status || '')}</span>
               </div>
               <p class="text-xs text-slate-500">
+                ${o.notes ? `<span class="block text-xs mb-1 px-2 py-1 rounded-lg bg-amber-50 text-amber-900 whitespace-pre-wrap">📝 ${escapeHtml(o.notes)}</span>` : ''}
                 ספק: <strong>${sup ? escapeHtml(sup.name) : 'ללא ספק'}</strong> •
                 מצב תשלום: <strong>${escapeHtml(o.paymentStatus || 'לא שולם')}</strong>
                 ${o.paymentMethod ? ' (' + escapeHtml(o.paymentMethod) + ')' : ''}
@@ -1075,6 +1131,7 @@
       };
       const groups = new Map();
       orders.forEach(o => { const p = (o.project || '').trim(); if (!groups.has(p)) groups.set(p, []); groups.get(p).push(o); });
+      notesOf(c.id).forEach(n => { const p = (n.project || '').trim(); if (!groups.has(p)) groups.set(p, []); });
       listEl.innerHTML = [...groups].map(([p, list]) => {
         const tot = list.reduce((s, o) => s + (Number(o.price) || 0), 0), pd = list.reduce((s, o) => s + (Number(o.paidAmount) || 0), 0);
         return `<details open class="proj rounded-2xl border border-indigo-100 bg-indigo-50/30 overflow-hidden">
@@ -1082,7 +1139,7 @@
             <span class="flex items-center gap-2"><span class="proj-arrow">◀</span> ${p ? escapeHtml(p) : 'כללי (ללא פרויקט)'} <span class="text-xs font-medium text-slate-500">(${list.length})</span></span>
             <span class="text-xs font-medium text-slate-600">סה"כ ₪${tot.toLocaleString()} • יתרה <strong class="text-amber-600">₪${Math.max(0, tot - pd).toLocaleString()}</strong></span>
           </summary>
-          <div class="p-3 space-y-3">${list.map(row).join('')}
+          <div class="p-3 space-y-3">${bubbleHtml(c.id, p, true)}${list.map(row).join('')}
             <button data-project="${escapeHtml(p)}" onclick="openOrderModal(null, this.dataset.project)" class="w-full py-2 text-xs font-bold text-indigo-700 border border-dashed border-indigo-300 rounded-lg hover:bg-indigo-50">+ הוסף עבודה לפרויקט</button>
           </div></details>`;
       }).join('');
@@ -1423,6 +1480,37 @@
         </li>
       `).join('');
     }
+
+    let noteLevel = 0;
+    function notesOf(cid) { return (state.projectNotes || []).filter(n => n.customerId === cid && n.text); }
+    function findNote(cid, p) { return (state.projectNotes || []).find(n => n.customerId === cid && (n.project || '') === p); }
+    function bubbleHtml(cid, p, inDetail) {
+      p = (p || '').trim(); const n = findNote(cid, p);
+      if (!n || !n.text) return inDetail ? `<button data-project="${escapeHtml(p)}" onclick="openNoteModal('${cid}', this.dataset.project)" class="w-full py-2 text-xs font-bold text-violet-700 border border-dashed border-violet-300 rounded-lg hover:bg-violet-50">💬 + הוסף בלון לפרויקט</button>` : '';
+      return `<button data-project="${escapeHtml(p)}" onclick="event.stopPropagation();openNoteModal('${cid}', this.dataset.project)" class="bubble l${n.level || 0} ${inDetail ? 'bubble-lg' : ''}"><b>💬 ${p ? escapeHtml(p) : 'כללי'}</b><span>${escapeHtml(n.text)}</span></button>`;
+    }
+    function setNoteLevel(l) { noteLevel = l; document.querySelectorAll('#noteLevels .lvl').forEach(b => b.classList.toggle('on', Number(b.dataset.l) === l)); }
+    function openNoteModal(cid, project = '') {
+      document.getElementById('noteCust').value = cid;
+      const c = state.customers.find(x => x.id === cid);
+      document.getElementById('noteCustName').textContent = c ? '• ' + c.name : '';
+      const ps = [...new Set([...state.orders.filter(o => o.customerId === cid).map(o => (o.project || '').trim()), ...notesOf(cid).map(n => n.project || '')].filter(Boolean))];
+      document.getElementById('noteProjList').innerHTML = ps.map(p => `<option value="${escapeHtml(p)}">`).join('');
+      document.getElementById('noteProject').value = project || (ps.length === 1 ? ps[0] : '');
+      loadNoteFor();
+      document.getElementById('noteModal').classList.remove('hidden');
+    }
+    function loadNoteFor() {
+      const n = findNote(document.getElementById('noteCust').value, document.getElementById('noteProject').value.trim());
+      document.getElementById('noteText').value = n ? n.text : ''; setNoteLevel(n ? (n.level || 0) : 0);
+    }
+    function saveNote() {
+      const cid = document.getElementById('noteCust').value, p = document.getElementById('noteProject').value.trim(), text = document.getElementById('noteText').value.trim();
+      state.projectNotes = (state.projectNotes || []).filter(n => !(n.customerId === cid && (n.project || '') === p));
+      if (text) state.projectNotes.push({ customerId: cid, project: p, text, level: noteLevel, updated: today() });
+      closeModal('noteModal'); saveState();
+    }
+    function clearNote() { document.getElementById('noteText').value = ''; saveNote(); }
 
     function openProductsModal() { renderProducts(); document.getElementById('productsModal').classList.remove('hidden'); }
     function renderProducts() {
