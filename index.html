@@ -650,7 +650,7 @@
       </div>
       <p id="mailMsg" class="text-sm"></p>
       <button id="mailSendBtn" onclick="sendMail()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-lg">שלח מייל</button>
-      <p class="text-xs text-slate-500">המייל יישלח מתיבת הג'ימייל שלך, ויירשם בלשונית "מיילים שנשלחו" בגיליון.</p>
+      <p class="text-xs text-slate-500">המייל יישלח מתיבת הג'ימייל שלך, עם חתימת כתבים ותמונה שמתווספות אוטומטית, ויירשם בלשונית "מיילים שנשלחו" בגיליון.</p>
     </div>
   </div>
 
@@ -1566,7 +1566,7 @@
       document.getElementById('mailModal').classList.remove('hidden');
     }
     function mailTemplate(kind) {
-      const sign = '\n\nבברכה,\nכתבים - הפקת ספרים\nמכתב היד ועד לספר מודפס';
+      const sign = '';
       let T;
       if (mailCtx.type === 'supplier') {
         const s = state.suppliers.find(x => x.id === mailCtx.id), os = state.orders.filter(o => o.supplierId === s.id && o.status !== state.statuses[state.statuses.length - 1]);
